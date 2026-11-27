@@ -30,7 +30,7 @@
       "name": "BriefGate",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "macOS, Windows, Linux, Web",
-      "softwareVersion": "6.2.1", "dateModified": "2026-11-28",
+      "softwareVersion": "6.2.2", "dateModified": "2026-11-28",
       "dateModified": "2026-11-28",
       "license": "https://opensource.org/licenses/MIT",
       "url": "https://waterdolphinkiller.github.io/briefgate/",
@@ -1292,13 +1292,9 @@ function mountFallbackEditorial() {
   draw();
 }
 
-let THREE, EffectComposer, RenderPass, UnrealBloomPass, ShaderPass;
+let THREE;
 try {
   THREE = await import('three');
-  ({ EffectComposer } = await import('three/addons/postprocessing/EffectComposer.js'));
-  ({ RenderPass } = await import('three/addons/postprocessing/RenderPass.js'));
-  ({ UnrealBloomPass } = await import('three/addons/postprocessing/UnrealBloomPass.js'));
-  ({ ShaderPass } = await import('three/addons/postprocessing/ShaderPass.js'));
 } catch (err) {
   mountFallbackEditorial();
 }
@@ -1481,8 +1477,9 @@ if (THREE && canvas && shell) {
         vec2 toMouse = vec2(x, y) - uMouse * vec2(6.5, 3.8);
         float mDist = length(toMouse);
         float mForce = exp(-mDist * 0.75) * 0.32;
-        x += normalize(toMouse + 0.001).x * mForce;
-        y += normalize(toMouse + 0.001).y * mForce;
+        vec2 mDir = toMouse / max(mDist, 0.05);
+        x += mDir.x * mForce;
+        y += mDir.y * mForce;
 
         vec4 mvPos = modelViewMatrix * vec4(x, y, z, 1.0);
         gl_Position = projectionMatrix * mvPos;
@@ -1526,13 +1523,26 @@ if (THREE && canvas && shell) {
   mainScene.background = new THREE.Color(0xF3F0E9);
 
   // Render the exact backdropRT behind the foreground crystal so background stays 100% tack sharp
+  const bgQuadUniforms = { tBackdrop: { value: backdropRT.texture }, uTime: { value: 0 } };
   const bgQuad = new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
     new THREE.ShaderMaterial({
-      uniforms: { tBackdrop: { value: backdropRT.texture } },
+      uniforms: bgQuadUniforms,
       depthTest: false, depthWrite: false,
       vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
-      fragmentShader: `uniform sampler2D tBackdrop; varying vec2 vUv; void main(){ gl_FragColor = texture2D(tBackdrop, vUv); }`
+      fragmentShader: `
+        uniform sampler2D tBackdrop;
+        uniform float uTime;
+        varying vec2 vUv;
+        float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+        void main(){
+          vec3 col = texture2D(tBackdrop, vUv).rgb;
+          float dist = length(vUv - 0.5);
+          col = mix(col * 0.94, col, smoothstep(0.95, 0.35, dist));
+          col += (hash(vUv * 1200.0 + fract(uTime * 0.5)) - 0.5) * 0.009;
+          gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+        }
+      `
     })
   );
   bgQuad.frustumCulled = false;
@@ -1556,7 +1566,8 @@ if (THREE && canvas && shell) {
 
   const crystalMat = new THREE.ShaderMaterial({
     uniforms: crystalUniforms,
-    transparent: true,
+    transparent: false,
+    side: THREE.FrontSide,
     vertexShader: `
       uniform float uTime;
       uniform vec2 uMouse;
@@ -1686,7 +1697,8 @@ if (THREE && canvas && shell) {
         // Very subtle optical glass absorption tint
         col = mix(col, col * vec3(0.99, 0.985, 0.97), 0.28);
         // Add crisp gallery softbox speculars (triggers delicate UnrealBloomPass halation!)
-        col += vec3(1.18, 1.15, 1.08) * spec1 * 0.95;
+        float softHalo = pow(max(dot(N, H1), 0.0001), 14.0) * 0.22;
+        col += vec3(1.0, 0.98, 0.94) * (spec1 * 0.92 + softHalo);
         col += champagne * (spec2 * 0.48 + aniso * (0.45 + uSealMorph * 0.65));
         // Prismatic champagne-rainbow edge rim
         col += mix(champagne, irid, 0.42) * fresnel * 0.62;
@@ -1694,8 +1706,8 @@ if (THREE && canvas && shell) {
         float edgeDark = smoothstep(0.68, 0.96, fresnel) * 0.16;
         col = mix(col, vec3(0.14, 0.13, 0.11), edgeDark);
 
-        col = clamp(col, vec3(0.0), vec3(1.8));
-        gl_FragColor = vec4(col, 0.99);
+        col = clamp(col, vec3(0.0), vec3(1.0));
+        gl_FragColor = vec4(col, 1.0);
       }
     `
   });
@@ -1753,52 +1765,7 @@ if (THREE && canvas && shell) {
     setHUD('SAFE-ZONE · ' + cfg.label, 'VIEWFINDER', false);
   }
 
-  // =========================================================================
-  // PASS 3: FULL CINEMA POST-PROCESSING PIPELINE
-  // EffectComposer -> RenderPass -> UnrealBloomPass -> Custom RGB Dispersion + 35mm Grain + Vignette ShaderPass
-  // =========================================================================
-  const composer = new EffectComposer(renderer);
-  composer.setPixelRatio(dpr);
-  composer.setSize(width, height);
-
-  const renderPass = new RenderPass(mainScene, camera);
-  composer.addPass(renderPass);
-
-  // Calibrated daylight bloom: catches ONLY bright >0.92 crystal specular glints!
-  const bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.22, 0.42, 0.92);
-  composer.addPass(bloomPass);
-
-  const editorialPostPass = new ShaderPass({
-    uniforms: {
-      tDiffuse: { value: null },
-      uTime: { value: 0 },
-      uChroma: { value: 0.0014 }
-    },
-    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `
-      uniform sampler2D tDiffuse;
-      uniform float uTime;
-      uniform float uChroma;
-      varying vec2 vUv;
-      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
-      void main() {
-        vec2 dir = vUv - 0.5;
-        float dist = length(dir);
-        vec2 shift = dir * dist * uChroma;
-        float r = texture2D(tDiffuse, vUv + shift).r;
-        float g = texture2D(tDiffuse, vUv).g;
-        float b = texture2D(tDiffuse, vUv - shift).b;
-        vec3 col = vec3(r, g, b);
-        // Ultra-refined gallery vignette (warm stone edge)
-        float vig = smoothstep(0.95, 0.35, dist);
-        col = mix(col * 0.93, col, vig);
-        // Tactile analog film grain
-        col += (hash(vUv * 1200.0 + fract(uTime)) - 0.5) * 0.011;
-        gl_FragColor = vec4(clamp(col, vec3(0.0), vec3(1.0)), 1.0);
-      }
-    `
-  });
-  composer.addPass(editorialPostPass);
+  // Direct Hardware-MSAA 60fps pipeline (Zero HalfFloat FBO / ANGLE tile flicker)
 
   // =========================================================================
   // INTERACTION: SILKY ORBIT DRAG + MOUSE REFRACTION RIPPLE + 4 MODES
@@ -1902,8 +1869,7 @@ if (THREE && canvas && shell) {
     particleUniforms.uRogueBurst.value = targetRogue;
     particleUniforms.uMouse.value.set(mouseNX, mouseNY);
 
-    editorialPostPass.uniforms.uTime.value = t;
-    editorialPostPass.uniforms.uChroma.value = 0.0012 + curRipple * 0.0022 + targetRogue * 0.004;
+    bgQuadUniforms.uTime.value = t;
 
     crystalMesh.rotation.y = curRotY + (targetSafe < 0.5 ? Math.sin(t * 0.28) * 0.14 : 0);
     crystalMesh.rotation.x = curRotX + (targetSafe < 0.5 ? Math.cos(t * 0.22) * 0.08 : 0);
@@ -1917,8 +1883,8 @@ if (THREE && canvas && shell) {
     renderer.render(bgScene, camera);
     renderer.setRenderTarget(null);
 
-    // Pass 2 & 3: Render Foreground Liquid Crystal + UnrealBloomPass + Chroma/Grain Composer
-    composer.render();
+    // Pass 2: Direct Hardware-MSAA render of Foreground Liquid Crystal + Safe-Zone Hairlines
+    renderer.render(mainScene, camera);
   }
   animate();
 
@@ -1927,7 +1893,6 @@ if (THREE && canvas && shell) {
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
-    composer.setSize(width, height);
     backdropRT.setSize(Math.floor(width * dpr), Math.floor(height * dpr));
     crystalUniforms.uResolution.value.set(width * dpr, height * dpr);
   });
