@@ -30,7 +30,7 @@
       "name": "BriefGate",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "macOS, Windows, Linux, Web",
-      "softwareVersion": "6.1.1", "dateModified": "2026-11-28",
+      "softwareVersion": "6.2.1", "dateModified": "2026-11-28",
       "dateModified": "2026-11-28",
       "license": "https://opensource.org/licenses/MIT",
       "url": "https://waterdolphinkiller.github.io/briefgate/",
@@ -1333,7 +1333,7 @@ if (THREE && canvas && shell) {
   const backdropRT = new THREE.WebGLRenderTarget(
     Math.floor(width * dpr),
     Math.floor(height * dpr),
-    { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, type: THREE.HalfFloatType }
+    { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace }
   );
 
   // 1A. Giant Ultra-Sharp Editorial Typography Canvas Plane (2560 x 1440)
@@ -1523,6 +1523,7 @@ if (THREE && canvas && shell) {
   // + Safe-Zone Laser Viewfinder Lines (Mode 03)
   // =========================================================================
   const mainScene = new THREE.Scene();
+  mainScene.background = new THREE.Color(0xF3F0E9);
 
   // Render the exact backdropRT behind the foreground crystal so background stays 100% tack sharp
   const bgQuad = new THREE.Mesh(
@@ -1539,7 +1540,7 @@ if (THREE && canvas && shell) {
   mainScene.add(bgQuad);
 
   // 160 x 160 High-Density Sculptural Crystal Geometry (25,600 vertices!)
-  const crystalGeo = new THREE.SphereGeometry(2.38, 160, 160);
+  const crystalGeo = new THREE.IcosahedronGeometry(2.38, 42);
   const crystalUniforms = {
     uTime: { value: 0 },
     uBackdrop: { value: backdropRT.texture },
@@ -1622,7 +1623,8 @@ if (THREE && canvas && shell) {
         vec3 tangent2 = normalize(cross(normal, tangent1));
         vec3 p1 = computeSculptedPos(position + tangent1 * eps);
         vec3 p2 = computeSculptedPos(position + tangent2 * eps);
-        vec3 calcNormal = normalize(cross(p1 - pos, p2 - pos));
+        vec3 rawCross = cross(p1 - pos, p2 - pos);
+        vec3 calcNormal = length(rawCross) > 1e-5 ? normalize(rawCross) : normalize(normal);
 
         vElev = length(pos) - 2.2;
         vWorldNormal = normalize(mat3(modelMatrix) * calcNormal);
@@ -1663,17 +1665,17 @@ if (THREE && canvas && shell) {
         vec3 refracted = vec3(r, g, b);
 
         // 2. FRESNEL + ANISOTROPIC CHAMPAGNE-GOLD STUDIO SPECULAR HIGHLIGHTS
-        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.1);
+        float fresnel = pow(clamp(1.0 - max(dot(N, V), 0.0), 0.0001, 1.0), 3.1);
 
         vec3 L1 = normalize(vec3(0.65, 0.85, 0.72));  // Warm gallery skylight
         vec3 L2 = normalize(vec3(-0.80, -0.35, 0.65)); // Cool architectural bounce
         vec3 H1 = normalize(L1 + V);
         vec3 H2 = normalize(L2 + V);
 
-        float spec1 = pow(max(dot(N, H1), 0.0), 110.0);
-        float spec2 = pow(max(dot(N, H2), 0.0), 48.0);
+        float spec1 = pow(max(dot(N, H1), 0.0001), 110.0);
+        float spec2 = pow(max(dot(N, H2), 0.0001), 48.0);
         // Soft brushed anisotropic sheen band
-        float aniso = pow(max(0.0, 1.0 - abs(dot(N, normalize(vec3(0.2, 0.95, 0.25))))), 6.0) * 0.22;
+        float aniso = pow(clamp(1.0 - abs(dot(N, normalize(vec3(0.2, 0.95, 0.25)))), 0.0001, 1.0), 6.0) * 0.22;
 
         // 3. DELICATE PRISMATIC IRIDESCENCE AT GRAZING ANGLES
         float iridPhase = dot(N, V) * 5.2 + vElev * 2.4 + uTime * 0.35;
@@ -1692,6 +1694,7 @@ if (THREE && canvas && shell) {
         float edgeDark = smoothstep(0.68, 0.96, fresnel) * 0.16;
         col = mix(col, vec3(0.14, 0.13, 0.11), edgeDark);
 
+        col = clamp(col, vec3(0.0), vec3(1.8));
         gl_FragColor = vec4(col, 0.99);
       }
     `
@@ -1791,7 +1794,7 @@ if (THREE && canvas && shell) {
         col = mix(col * 0.93, col, vig);
         // Tactile analog film grain
         col += (hash(vUv * 1200.0 + fract(uTime)) - 0.5) * 0.011;
-        gl_FragColor = vec4(col, 1.0);
+        gl_FragColor = vec4(clamp(col, vec3(0.0), vec3(1.0)), 1.0);
       }
     `
   });
