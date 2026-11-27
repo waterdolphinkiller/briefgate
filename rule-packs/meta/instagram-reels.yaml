@@ -1,0 +1,37 @@
+pack_id: "meta/instagram-reels"
+platform: "Meta"
+placement: "Instagram Reels"
+rule_version: "2026.11.1"
+effective_date: "2026-11-01"
+last_checked_date: "2026-11-28"
+official_source_url: "https://www.facebook.com/business/ads-guide/video/instagram-reels"
+market_scope: ["GLOBAL"]
+requirements:
+  container:
+    allowed: ["mp4", "mov"]
+  codec:
+    allowed: ["h264", "hevc"]
+  aspect_ratio:
+    value: "9:16"
+    tolerance: 0.03
+  resolution:
+    min_width: 500
+    min_height: 888
+  duration:
+    min_seconds: 1
+    max_seconds: 90
+  fps:
+    min: 23.97
+    max: 60
+  file_size:
+    max_mb: 4096
+  audio:
+    required: true
+    min_lufs: -24.0
+    max_lufs: -10.0
+  content:
+    safe_zone:
+      top_pct: 14
+      bottom_pct: 35
+      left_pct: 6
+      right_pct: 6

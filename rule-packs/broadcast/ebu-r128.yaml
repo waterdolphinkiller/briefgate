@@ -1,0 +1,25 @@
+pack_id: "broadcast/ebu-r128"
+platform: "Broadcast"
+placement: "Master Delivery"
+rule_version: "2026.11.1"
+effective_date: "2026-11-01"
+last_checked_date: "2026-11-28"
+official_source_url: "https://tech.ebu.ch/docs/r/r128.pdf"
+market_scope: ["EU", "GLOBAL"]
+requirements:
+  container:
+    allowed: ["mov", "mxf", "mp4"]
+  fps:
+    min: 25
+    max: 50
+    cfr_required: true
+  audio:
+    required: true
+    min_lufs: -24.0
+    max_lufs: -22.0
+    max_true_peak_db: -1.0
+    min_sample_rate: 48000
+  video_qc:
+    no_black_frames: true
+    no_freeze_frames: true
+    no_rotation_tag: true

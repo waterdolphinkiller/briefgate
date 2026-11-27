@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BriefGate Studio — Creative Delivery Contract &amp; Verification</title>
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --surface: #ffffff;
+    --surface-subtle: #efede7;
+    --ink: #16181d;
+    --ink-muted: #5b616e;
+    --border: #dcd8ce;
+    --accent: #184e3b;
+    --accent-soft: #e6f2ed;
+    --pass-bg: #dcfce7; --pass-fg: #166534;
+    --fail-bg: #fee2e2; --fail-fg: #991b1b;
+    --warn-bg: #fef3c7; --warn-fg: #92400e;
+    --review-bg: #ede9fe; --review-fg: #5b21b6;
+    --dark-stage: #111318;
+    --dark-ink: #e5e7eb;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5; }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-thumb { background: #cbc6ba; border-radius: 99px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  .shell { display: grid; grid-template-columns: 256px 1fr; min-height: 100vh; }
+  aside {
+    background: var(--surface); border-right: 1px solid var(--border);
+    padding: 20px 16px; display: flex; flex-direction: column; gap: 18px;
+  }
+  .brand { padding: 0 8px; }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+  .brand-mark { width: 24px; height: 24px; border-radius: 6px; background: var(--accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; }
+  .brand p { margin: 4px 0 0; font-size: 11.5px; color: var(--ink-muted); }
+
+  .cmd-trigger {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 11px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg); color: var(--ink-muted); font-size: 12.5px; cursor: pointer;
+  }
+  .cmd-trigger:hover { border-color: var(--accent); color: var(--ink); }
+  .kbd { font-family: var(--mono); font-size: 11px; background: var(--surface); border: 1px solid var(--border); padding: 1px 6px; border-radius: 4px; }
+
+  nav { display: flex; flex-direction: column; gap: 4px; }
+  nav button {
+    appearance: none; border: 0; background: transparent; text-align: left;
+    padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 13.5px; font-weight: 500;
+    color: var(--ink-muted); display: flex; align-items: center; gap: 10px; transition: background 0.15s, color 0.15s;
+  }
+  nav button:hover { background: var(--surface-subtle); color: var(--ink); }
+  nav button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .nav-idx { font-family: var(--mono); font-size: 11px; opacity: 0.7; }
+
+  .privacy-pill {
+    margin-top: auto; background: var(--surface-subtle); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px; font-size: 11.5px; color: var(--ink-muted);
+  }
+  .privacy-pill strong { color: var(--ink); display: block; margin-bottom: 2px; }
+
+  main { padding: 26px 34px; max-width: 1360px; width: 100%; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 14px; gap: 12px; flex-wrap: wrap; }
+  .page-header h2 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+  .page-header p { margin: 4px 0 0; color: var(--ink-muted); font-size: 13px; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+  .kpi-label { font-size: 11.5px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-val { font-size: 26px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .split-60-40 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; }
+
+  /* Drag & Drop Zone */
+  .dropzone {
+    border: 2px dashed #c4bfb2; border-radius: 10px; padding: 22px 18px; text-align: center;
+    background: #fbfaf7; cursor: pointer; transition: border-color 0.15s, background 0.15s; margin-bottom: 14px;
+  }
+  .dropzone:hover, .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); }
+  .dropzone strong { display: block; font-size: 14px; margin-bottom: 4px; }
+  .dropzone span { font-size: 12px; color: var(--ink-muted); }
+
+  textarea, input[type="text"], input[type="number"], select {
+    width: 100%; font-family: var(--sans); font-size: 13px; padding: 9px 11px;
+    border: 1px solid var(--border); border-radius: 7px; background: #fcfbf9; color: var(--ink);
+  }
+  textarea { font-family: var(--mono); font-size: 12.5px; min-height: 240px; resize: vertical; }
+  .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-muted); margin-bottom: 4px; }
+
+  .btn {
+    appearance: none; border: 1px solid var(--accent); background: var(--accent); color: #fff;
+    padding: 8px 15px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-pass { background: var(--pass-fg); border-color: var(--pass-fg); color: #fff; }
+  .btn-fail { background: var(--fail-fg); border-color: var(--fail-fg); color: #fff; }
+  .btn-review { background: var(--review-fg); border-color: var(--review-fg); color: #fff; }
+
+  .tabs { display: inline-flex; background: var(--surface-subtle); padding: 3px; border-radius: 8px; border: 1px solid var(--border); }
+  .tabs button { border: 0; background: transparent; padding: 6px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-muted); cursor: pointer; }
+  .tabs button.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+
+  .filter-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .pill { border: 1px solid var(--border); background: var(--surface); color: var(--ink-muted); padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; }
+  .b-PASS { background: var(--pass-bg); color: var(--pass-fg); }
+  .b-FAIL { background: var(--fail-bg); color: var(--fail-fg); }
+  .b-WARNING { background: var(--warn-bg); color: var(--warn-fg); }
+  .b-REVIEW_REQUIRED { background: var(--review-bg); color: var(--review-fg); }
+  .b-NOT_APPLICABLE, .b-BLOCKED_UNKNOWN { background: #e2e8f0; color: #334155; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); background: var(--surface-subtle); }
+  tbody tr.clickable { cursor: pointer; }
+  tbody tr.clickable:hover { background: #f8f7f2; }
+  tbody tr.selected { background: var(--accent-soft); }
+
+  .dark-inspector {
+    background: var(--dark-stage); color: var(--dark-ink); border-radius: 10px; padding: 18px;
+    font-size: 12.5px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .dark-inspector h4 { margin: 0; font-size: 13.5px; color: #fff; }
+  .dark-inspector pre { margin: 0; font-family: var(--mono); font-size: 11.5px; overflow: auto; max-height: 220px; background: #191c24; padding: 10px; border-radius: 7px; }
+  .preview-box { background: #0a0c10; border-radius: 8px; min-height: 180px; display: flex; align-items: center; justify-content: center; padding: 10px; border: 1px solid #262b36; }
+  .preview-box img { max-width: 100%; max-height: 260px; border-radius: 5px; }
+
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .muted { color: var(--ink-muted); font-size: 12.5px; }
+
+  /* Command Palette Modal (Cmd+K) */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: none; align-items: flex-start; justify-content: center; padding-top: 12vh; z-index: 999; }
+  .modal-backdrop.open { display: flex; }
+  .cmd-modal { width: 540px; max-width: 92vw; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(0,0,0,0.18); overflow: hidden; }
+  .cmd-modal input { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding: 14px 16px; font-size: 14px; outline: none; }
+  .cmd-list { max-height: 320px; overflow-y: auto; padding: 6px; }
+  .cmd-item { padding: 10px 12px; border-radius: 7px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .cmd-item:hover, .cmd-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h1><span class="brand-mark">BG</span> BriefGate</h1>
+        <div class="tabs" style="padding:2px;" title="Switch Language / 切换语言">
+          <button id="lang-en" class="active" style="padding:3px 7px;font-size:11px;" onclick="setLang('en')">EN</button>
+          <button id="lang-zh" style="padding:3px 7px;font-size:11px;" onclick="setLang('zh')">中文</button>
+        </div>
+      </div>
+      <p data-i18n="brand_sub">Creative Delivery Contract Studio</p>
+    </div>
+
+    <button class="cmd-trigger" onclick="openCmd()">
+      <span data-i18n="cmd_hint">Quick jump &amp; search...</span>
+      <span class="kbd">⌘K</span>
+    </button>
+
+    <nav id="nav">
+      <button class="active" data-page="dashboard"><span class="nav-idx">01</span> <span data-i18n="nav_01">Project Dashboard</span></button>
+      <button data-page="brief"><span class="nav-idx">02</span> <span data-i18n="nav_02">Brief Workspace</span></button>
+      <button data-page="matrix"><span class="nav-idx">03</span> <span data-i18n="nav_03">Delivery Matrix</span></button>
+      <button data-page="validation"><span class="nav-idx">04</span> <span data-i18n="nav_04">Validation Center</span></button>
+      <button data-page="impact"><span class="nav-idx">05</span> <span data-i18n="nav_05">Version &amp; Impact</span></button>
+      <button data-page="delivery"><span class="nav-idx">06</span> <span data-i18n="nav_06">Delivery Center</span></button>
+    </nav>
+
+    <div class="privacy-pill">
+      <strong data-i18n="priv_title">Local-First Mode Active</strong><span data-i18n="priv_body">Drag &amp; drop files stay 100% on your machine. Zero cloud uploads.</span>
+    </div>
+  </aside>
+
+  <main>
+    <!-- 01. Project Dashboard -->
+    <section id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div>
+          <h2 data-i18n="h_dash">Project Dashboard</h2>
+          <p>Live delivery contract progress, installed platform rule packs &amp; local SQLite audit trail.</p>
+        </div>
+        <div class="toolbar">
+          <button class="btn" onclick="runLiveDemo()" data-i18n="btn_demo">▶ Try Live US Demo (3s)</button>
+          <button class="btn btn-secondary" onclick="goPage('brief')">+ New Brief</button>
+          <button class="btn btn-secondary" onclick="loadDashboard()">Refresh</button>
+        </div>
+      </div>
+            <div class="card" style="margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+          <strong data-i18n="preset_title">Quick-Start US Campaign Presets (Zero YAML Required)</strong>
+          <span class="muted" data-i18n="preset_sub">Pick a template and drop your campaign folder to start checking in seconds.</span>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-secondary btn-sm" onclick="applyPreset('bfcm')">US Meta + TikTok BFCM Pack</button>
+          <button class="btn btn-secondary btn-sm" onclick="applyPreset('ctv')">US YouTube + CTV Broadcast (ATSC A/85)</button>
+          <button class="btn btn-secondary btn-sm" onclick="applyPreset('pmax')">Google Performance Max Starter</button>
+        </div>
+      </div>
+      <div class="kpi-row">
+        <div class="card"><div class="kpi-label">Active Projects</div><div class="kpi-val" id="kpi-projects">0</div></div>
+        <div class="card"><div class="kpi-label">Official Rule Packs</div><div class="kpi-val" id="kpi-packs">0</div></div>
+        <div class="card"><div class="kpi-label">Last QC Verdict</div><div class="kpi-val" id="kpi-status">—</div></div>
+        <div class="card"><div class="kpi-label">Audit Events</div><div class="kpi-val" id="kpi-audits">0</div></div>
+      </div>
+      <div class="split">
+        <div class="card">
+          <h3 style="margin-top:0;">Tracked Projects</h3>
+          <table><thead><tr><th>Project ID</th><th>Client</th><th>Campaign</th><th>Status</th></tr></thead><tbody id="tbl-projects"></tbody></table>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Official Platform Rule Packs</h3>
+          <table><thead><tr><th>Pack ID</th><th>Platform</th><th>Version</th><th>Checked</th></tr></thead><tbody id="tbl-packs"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. Brief Workspace (Drag & Drop + Traceable Evidence) -->
+    <section id="page-brief" class="page">
+      <div class="page-header">
+        <div>
+          <h2 data-i18n="h_brief">Brief Workspace</h2>
+          <p>Drag &amp; drop any client brief (PDF, DOCX, XLSX, CSV, TXT, EML) or paste text to extract traceable rules.</p>
+        </div>
+        <button class="btn" onclick="parseBrief()" data-i18n="btn_parse">Parse Brief → Draft Contract</button>
+      </div>
+      <div class="split">
+        <div class="card">
+          <div id="brief-drop" class="dropzone" onclick="document.getElementById('brief-file-input').click()">
+            <strong data-i18n="drop_brief">Drop Client Brief here (PDF, Word, Excel, CSV, Email)</strong>
+            <span>or click to browse local files — parsed 100% locally</span>
+            <input type="file" id="brief-file-input" accept=".pdf,.docx,.xlsx,.csv,.txt,.eml,.md" style="display:none" />
+          </div>
+          <textarea id="brief-input">Campaign ID: SUMMER-2026-001
+Client: Demo Brand
+Campaign Name: Summer Campaign
+Deadline: 2026-12-31
+File Naming: {platform}_{slot}_{language}_{version}
+
+1. TikTok 9:16 video (MP4) must be max 15 seconds with Malay subtitles (ms-MY).
+2. Meta 1:1 square image (JPG or PNG), max 5 MB.
+3. All creatives must display promo price RM99 and promo code SAVE20 valid until 31 Dec.
+4. Brand logo must be clearly visible and approved for brand tone.</textarea>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Extracted Requirement Evidence</h3>
+          <div id="brief-conflicts" style="margin-bottom:10px;"></div>
+          <table><thead><tr><th>ID</th><th>Type</th><th>Parsed Rule</th><th>Source</th><th>Status</th></tr></thead><tbody id="tbl-reqs"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. Delivery Matrix (Visual Builder + YAML Dual Mode) -->
+    <section id="page-matrix" class="page">
+      <div class="page-header">
+        <div>
+          <h2 data-i18n="h_matrix">Delivery Matrix</h2>
+          <p>Configure deliverable slots with visual dropdowns or edit CDM v1.0 YAML directly.</p>
+        </div>
+        <div class="toolbar">
+          <div class="tabs">
+            <button id="tab-visual" class="active" onclick="setMatrixMode('visual')">Visual Builder</button>
+            <button id="tab-yaml" onclick="setMatrixMode('yaml')">Advanced YAML</button>
+          </div>
+          <button class="btn" onclick="validateManifest()" data-i18n="btn_validate">Validate Contract</button>
+        </div>
+      </div>
+
+      <div id="matrix-visual-panel" class="card" style="margin-bottom:18px;">
+        <h3 style="margin-top:0;">Campaign &amp; Cross-Asset Invariants</h3>
+        <div class="form-grid">
+          <div class="field"><label>Project ID</label><input type="text" id="vb-pid" value="SUMMER-2026-001" oninput="syncVisualToYaml()" /></div>
+          <div class="field"><label>Client Name</label><input type="text" id="vb-client" value="Demo Brand" oninput="syncVisualToYaml()" /></div>
+          <div class="field"><label>Campaign Name</label><input type="text" id="vb-name" value="Summer Campaign" oninput="syncVisualToYaml()" /></div>
+          <div class="field"><label>Expected Promo Price</label><input type="text" id="vb-price" value="RM99" oninput="syncVisualToYaml()" /></div>
+          <div class="field"><label>Expected Promo Code</label><input type="text" id="vb-promo" value="SAVE20" oninput="syncVisualToYaml()" /></div>
+          <div class="field"><label>Campaign Date</label><input type="text" id="vb-date" value="31 Dec" oninput="syncVisualToYaml()" /></div>
+        </div>
+        <h4 style="margin:14px 0 8px;">Add Deliverable Slot</h4>
+        <div class="form-grid" style="grid-template-columns: repeat(6, 1fr);">
+          <div class="field"><label>Slot ID</label><input type="text" id="slot-new-id" placeholder="video-en-916" /></div>
+          <div class="field"><label>Type</label>
+            <select id="slot-new-type"><option value="video">Video</option><option value="image">Image</option><option value="subtitle">Subtitle</option><option value="html5">HTML5 Ad</option><option value="audio">Audio</option><option value="document">Document</option></select>
+          </div>
+          <div class="field"><label>Platform Rule Pack</label>
+            <select id="slot-new-pack">
+              <option value="tiktok/in-feed">TikTok In-Feed</option>
+              <option value="meta/instagram-reels">Meta IG Reels</option>
+              <option value="youtube/video-ads">YouTube Video Ads</option>
+              <option value="google-ads/pmax">Google PMax Square</option>
+              <option value="broadcast/ebu-r128">Broadcast EBU R128</option>
+              <option value="">None (Custom)</option>
+            </select>
+          </div>
+          <div class="field"><label>Aspect Ratio</label>
+            <select id="slot-new-ar"><option value="9:16">9:16</option><option value="1:1">1:1</option><option value="16:9">16:9</option><option value="4:5">4:5</option></select>
+          </div>
+          <div class="field"><label>Max Duration (s)</label><input type="number" id="slot-new-dur" value="15" /></div>
+          <div class="field"><label>Language</label><input type="text" id="slot-new-lang" value="en" /></div>
+        </div>
+        <button class="btn btn-sm" onclick="addVisualSlot()">+ Add Slot to Contract</button>
+      </div>
+
+      <div class="split">
+        <div id="matrix-yaml-card" class="card">
+          <h3 style="margin-top:0;">CDM v1.0 Manifest (YAML)</h3>
+          <textarea id="manifest-input">manifest_version: "1.0"
+project:
+  id: "SUMMER-2026-001"
+  client: "Demo Brand"
+  name: "Summer Campaign"
+brief:
+  version: 1
+  source: "client-brief-v1.txt"
+cross_asset_rules:
+  expected_price: "RM99"
+  expected_promo_code: "SAVE20"
+  expected_campaign_date: "31 Dec"
+  require_consistent_entities: true
+delivery:
+  slots:
+    - id: "video-ms-916"
+      type: "video"
+      platform: "TikTok"
+      market: "MY"
+      language: "ms-MY"
+      rule_pack: "tiktok/in-feed"
+      required: true
+      count: 1
+      requirements:
+        duration:
+          max_seconds: 15
+    - id: "image-en-square"
+      type: "image"
+      platform: "Meta"
+      market: "MY"
+      language: "en"
+      rule_pack: "google-ads/pmax"
+      required: true
+      count: 1
+approval:
+  human_review_required: true
+  ai_results_require_confirmation: true</textarea>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Resolved Deliverable Slots</h3>
+          <div id="matrix-status" class="muted" style="margin-bottom:10px;">Click "Validate Contract" to inspect slots.</div>
+          <table><thead><tr><th>Slot ID</th><th>Type</th><th>Platform</th><th>Market/Lang</th><th>Rule Pack</th></tr></thead><tbody id="tbl-slots"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. Validation Center (Drag & Drop Media/Folder + Filters + Safe-Zone Preview + 1-Click Approve) -->
+    <section id="page-validation" class="page">
+      <div class="page-header">
+        <div>
+          <h2 data-i18n="h_val">Validation Center</h2>
+          <p>Drop creative assets or folders below for 5-Layer QC, filter by status, inspect Safe-Zone overlays &amp; approve.</p>
+        </div>
+        <div class="toolbar">
+          <input type="text" id="qc-dir" placeholder="Or paste local folder path..." style="width:240px;" />
+          <label class="muted"><input type="checkbox" id="qc-ocr" /> OCR</label>
+          <button class="btn" onclick="runQC()" data-i18n="btn_run_qc">Run Folder QC</button>
+        </div>
+      </div>
+
+      <div id="media-drop" class="dropzone">
+        <strong data-i18n="drop_media">Drag &amp; Drop Videos, Images, Subtitles or HTML5 ZIPs here</strong>
+        <span>Runs 100% locally with real-time SSE progress · </span>
+        <button type="button" class="btn btn-secondary btn-sm" style="margin-left:6px;" onclick="document.getElementById('media-files-input').click()">Select Files</button>
+        <button type="button" class="btn btn-secondary btn-sm" style="margin-left:4px;" onclick="document.getElementById('media-folder-input').click()">Select Folder</button>
+        <input type="file" id="media-files-input" multiple style="display:none" />
+        <input type="file" id="media-folder-input" webkitdirectory directory multiple style="display:none" />
+      </div>
+
+      <div id="qc-progress-wrap" class="card" style="display:none;margin-bottom:14px;padding:12px 16px;">
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;">
+          <strong id="qc-progress-label">Starting QC job...</strong>
+          <span id="qc-progress-pct" class="muted">0%</span>
+        </div>
+        <div style="height:7px;background:var(--surface-subtle);border-radius:999px;overflow:hidden;">
+          <div id="qc-progress-bar" style="height:100%;width:0%;background:var(--accent);transition:width 0.15s;"></div>
+        </div>
+      </div>
+
+      <div class="split-60-40">
+        <div class="card">
+          <div class="filter-bar">
+            <button class="pill active" data-st="ALL" onclick="setStatusFilter('ALL', this)">All</button>
+            <button class="pill" data-st="FAIL" onclick="setStatusFilter('FAIL', this)">FAIL</button>
+            <button class="pill" data-st="REVIEW_REQUIRED" onclick="setStatusFilter('REVIEW_REQUIRED', this)">REVIEW</button>
+            <button class="pill" data-st="WARNING" onclick="setStatusFilter('WARNING', this)">WARN</button>
+            <button class="pill" data-st="PASS" onclick="setStatusFilter('PASS', this)">PASS</button>
+            <select id="filter-layer" style="width:120px;padding:5px 8px;font-size:12px;" onchange="renderFilteredQC()">
+              <option value="ALL">All Layers</option>
+              <option value="1">L1 Integrity</option>
+              <option value="2">L2 Technical</option>
+              <option value="3">L3 Content</option>
+              <option value="4">L4 Cross-Asset</option>
+              <option value="5">L5 Contract</option>
+            </select>
+            <input type="text" id="filter-search" placeholder="Search rule, slot, file..." style="width:180px;padding:5px 9px;font-size:12px;" oninput="renderFilteredQC()" />
+          </div>
+          <table><thead><tr><th>Status</th><th>Layer</th><th>Rule</th><th>Slot</th><th>Message</th></tr></thead><tbody id="tbl-qc"></tbody></table>
+        </div>
+
+        <div class="dark-inspector">
+          <h4 data-i18n="h_inspector">Safe-Zone Preview &amp; Evidence Inspector</h4>
+          <div class="preview-box" id="inspector-preview">
+            <span style="color:#94a3b8;font-size:12px;">Click any validation row to inspect Safe-Zone red mask &amp; evidence.</span>
+          </div>
+          <div id="inspector-actions" style="display:none;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-pass" onclick="recordDecision('APPROVED')">Approve</button>
+            <button class="btn btn-sm btn-fail" onclick="recordDecision('REJECTED')">Reject</button>
+            <button class="btn btn-sm btn-review" onclick="recordDecision('EXCEPTION_GRANTED')">Grant Exception</button>
+            <span id="decision-feedback" style="font-size:11.5px;color:#86efac;align-self:center;"></span>
+          </div>
+          <pre id="qc-evidence">Run a QC check to inspect SHA-256 hashes, loudness metrics, cache hits, and cross-asset discrepancies.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. Version Intelligence & Requirement Change Impact -->
+    <section id="page-impact" class="page">
+      <div class="page-header">
+        <div>
+          <h2 data-i18n="h_impact">Version Intelligence &amp; Requirement Change Impact</h2>
+          <p>Compare Manifest v1 vs v2 to pinpoint affected slots, re-export targets &amp; invalidated approvals.</p>
+        </div>
+        <button class="btn" onclick="runImpact()" data-i18n="btn_impact">Analyze Change Impact</button>
+      </div>
+      <div class="split" style="margin-bottom:16px;">
+        <div class="card">
+          <h3 style="margin-top:0;">Manifest v1 (Previous Contract)</h3>
+          <textarea id="impact-old" style="min-height:200px;"></textarea>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Manifest v2 (Updated Client Requirement)</h3>
+          <textarea id="impact-new" style="min-height:200px;"></textarea>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">Impact Analysis</h3>
+        <pre id="impact-out" style="font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;">Click "Analyze Change Impact" to compare contracts.</pre>
+      </div>
+    </section>
+
+    <!-- 06. Delivery Center -->
+    <section id="page-delivery" class="page">
+      <div class="page-header">
+        <div>
+          <h2 data-i18n="h_deliv">Delivery Center</h2>
+          <p>Issue Evidence-Based Delivery Receipts, PDF Certificates &amp; Zero-Upload Offline Client Review Bundles.</p>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-secondary" onclick="downloadReviewBundle()" data-i18n="btn_dl_review">Download Client Review Bundle (.html)</button>
+          <button class="btn" onclick="exportDelivery()" data-i18n="btn_export_pkg">Export Full Package (JSON + PDF)</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="toolbar">
+          <input type="text" id="export-out-dir" value="./reports" style="width:260px;" />
+          <span class="muted">Uses the active Delivery Folder (or dropped files) &amp; Manifest from Delivery Matrix.</span>
+        </div>
+        <div id="export-status" class="muted" style="margin-top:8px;"></div>
+      </div>
+      <div class="dark-inspector">
+        <h4>delivery-receipt.json Preview</h4>
+        <pre id="receipt-preview" style="max-height:360px;">No delivery receipt generated yet.</pre>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Command Palette Modal (Cmd+K) -->
+<div id="cmd-backdrop" class="modal-backdrop" onclick="if(event.target===this) closeCmd()">
+  <div class="cmd-modal">
+    <input type="text" id="cmd-input" placeholder="Type a command or jump to a page (e.g., Brief, FAIL, Review Bundle)..." oninput="renderCmdList()" />
+    <div id="cmd-list" class="cmd-list"></div>
+  </div>
+</div>
+
+<script>
+let LAST_REPORT = null;
+let STATUS_FILTER = 'ALL';
+let SELECTED_RESULT = null;
+let VISUAL_SLOTS = [
+  { id: 'video-ms-916', type: 'video', platform: 'TikTok', market: 'MY', language: 'ms-MY', rule_pack: 'tiktok/in-feed', aspect_ratio: '9:16', max_seconds: 15 },
+  { id: 'image-en-square', type: 'image', platform: 'Meta', market: 'MY', language: 'en', rule_pack: 'google-ads/pmax', aspect_ratio: '1:1', max_seconds: null }
+];
+
+function goPage(pageId) {
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.page === pageId));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + pageId));
+}
+document.querySelectorAll('#nav button').forEach(btn => btn.addEventListener('click', () => goPage(btn.dataset.page)));
+
+// --- Command Palette (Cmd+K / Ctrl+K) ---
+const COMMANDS = [
+  { label: '01 · Go to Project Dashboard', action: () => goPage('dashboard') },
+  { label: '02 · Go to Brief Workspace (Drag & Drop Brief)', action: () => goPage('brief') },
+  { label: '03 · Go to Delivery Matrix (Visual Builder)', action: () => goPage('matrix') },
+  { label: '04 · Go to Validation Center (Drop Media)', action: () => goPage('validation') },
+  { label: '05 · Go to Version & Requirement Change Impact', action: () => goPage('impact') },
+  { label: '06 · Go to Delivery Center (Receipts & Review Bundle)', action: () => goPage('delivery') },
+  { label: 'Action · Filter Validation Center: FAIL only', action: () => { goPage('validation'); setStatusFilter('FAIL'); } },
+  { label: 'Action · Filter Validation Center: REVIEW REQUIRED', action: () => { goPage('validation'); setStatusFilter('REVIEW_REQUIRED'); } },
+  { label: 'Action · Validate CDM Manifest', action: () => { goPage('matrix'); validateManifest(); } },
+  { label: 'Action · Download Zero-Upload Client Review Bundle', action: () => { goPage('delivery'); downloadReviewBundle(); } }
+];
+
+function openCmd() {
+  document.getElementById('cmd-backdrop').classList.add('open');
+  const inp = document.getElementById('cmd-input');
+  inp.value = '';
+  renderCmdList();
+  setTimeout(() => inp.focus(), 20);
+}
+function closeCmd() { document.getElementById('cmd-backdrop').classList.remove('open'); }
+function renderCmdList() {
+  const q = document.getElementById('cmd-input').value.toLowerCase().trim();
+  const hits = COMMANDS.filter(c => c.label.toLowerCase().includes(q));
+  document.getElementById('cmd-list').innerHTML = hits.map((c, idx) =>
+    `<div class="cmd-item ${idx===0?'active':''}" onclick="runCmd(${COMMANDS.indexOf(c)})"><span>${c.label}</span><span class="kbd">↵</span></div>`
+  ).join('') || '<div class="muted" style="padding:12px;">No matching commands</div>';
+}
+function runCmd(idx) { closeCmd(); COMMANDS[idx].action(); }
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+  if (e.key === 'Escape') closeCmd();
+});
+
+// --- Dashboard ---
+async function loadDashboard() {
+  const [projRes, packRes] = await Promise.all([
+    fetch('/api/projects').then(r => r.json()),
+    fetch('/api/rule-packs').then(r => r.json())
+  ]);
+  document.getElementById('kpi-projects').textContent = projRes.projects.length;
+  document.getElementById('kpi-packs').textContent = packRes.rule_packs.length;
+  document.getElementById('kpi-audits').textContent = projRes.audit_logs.length;
+  document.getElementById('tbl-projects').innerHTML = projRes.projects.length
+    ? projRes.projects.map(p => `<tr><td><code>${p.id}</code></td><td>${p.client_name}</td><td>${p.name}</td><td><span class="badge b-PASS">${p.status}</span></td></tr>`).join('')
+    : '<tr><td colspan="4" class="muted">No projects tracked yet.</td></tr>';
+  document.getElementById('tbl-packs').innerHTML = packRes.rule_packs.map(p =>
+    `<tr><td><code>${p.pack_id}</code></td><td>${p.platform}</td><td>${p.rule_version}</td><td>${p.last_checked_date}</td></tr>`
+  ).join('');
+}
+
+// --- Brief Workspace Drag & Drop ---
+function wireDropzone(el, onFiles) {
+  ['dragenter','dragover'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.classList.add('dragover'); }));
+  ['dragleave','drop'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.classList.remove('dragover'); }));
+  el.addEventListener('drop', e => { if (e.dataTransfer.files.length) onFiles(e.dataTransfer.files); });
+}
+
+async function uploadBriefFile(file) {
+  const fd = new FormData();
+  fd.append('file', file);
+  const res = await fetch('/api/brief/upload', { method: 'POST', body: fd }).then(r => r.json());
+  if (res.raw_text) document.getElementById('brief-input').value = res.raw_text;
+  renderParsedBrief(res);
+}
+
+wireDropzone(document.getElementById('brief-drop'), files => uploadBriefFile(files[0]));
+document.getElementById('brief-file-input').addEventListener('change', e => { if (e.target.files[0]) uploadBriefFile(e.target.files[0]); });
+
+async function parseBrief() {
+  const text = document.getElementById('brief-input').value;
+  const res = await fetch('/api/brief/parse', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ text, source_name: 'client-brief.txt' })
+  }).then(r => r.json());
+  renderParsedBrief(res);
+}
+
+function renderParsedBrief(res) {
+  document.getElementById('tbl-reqs').innerHTML = (res.requirements || []).map(r =>
+    `<tr><td><code>${r.requirement_id}</code></td><td>${r.requirement_type}</td><td><code>${r.parsed_rule}</code></td><td>p.${r.page} ¶${r.paragraph}</td><td><span class="badge b-REVIEW_REQUIRED">${r.status}</span></td></tr>`
+  ).join('');
+  document.getElementById('brief-conflicts').innerHTML = (res.conflicts || []).length
+    ? `<span class="badge b-FAIL">${res.conflicts.length} conflict(s) detected</span>`
+    : `<span class="badge b-PASS">No brief conflicts detected</span>`;
+  if (res.suggested_manifest_yaml) document.getElementById('manifest-input').value = res.suggested_manifest_yaml;
+}
+
+// --- Delivery Matrix Visual Builder ---
+function setMatrixMode(mode) {
+  document.getElementById('tab-visual').classList.toggle('active', mode === 'visual');
+  document.getElementById('tab-yaml').classList.toggle('active', mode === 'yaml');
+  document.getElementById('matrix-visual-panel').style.display = mode === 'visual' ? 'block' : 'none';
+}
+
+function addVisualSlot() {
+  const id = document.getElementById('slot-new-id').value.trim() || ('slot-' + (VISUAL_SLOTS.length + 1));
+  const type = document.getElementById('slot-new-type').value;
+  const pack = document.getElementById('slot-new-pack').value;
+  const ar = document.getElementById('slot-new-ar').value;
+  const dur = parseInt(document.getElementById('slot-new-dur').value || '15', 10);
+  const lang = document.getElementById('slot-new-lang').value.trim() || 'en';
+  const platMap = { 'tiktok/in-feed': 'TikTok', 'meta/instagram-reels': 'Meta', 'youtube/video-ads': 'YouTube', 'google-ads/pmax': 'Google Ads', 'broadcast/ebu-r128': 'Broadcast' };
+  VISUAL_SLOTS.push({ id, type, platform: platMap[pack] || 'Custom', market: 'GLOBAL', language: lang, rule_pack: pack, aspect_ratio: ar, max_seconds: type === 'video' ? dur : null });
+  document.getElementById('slot-new-id').value = '';
+  syncVisualToYaml();
+  validateManifest();
+}
+
+function syncVisualToYaml() {
+  const pid = document.getElementById('vb-pid').value.trim() || 'CAMPAIGN-001';
+  const client = document.getElementById('vb-client').value.trim() || 'Client';
+  const name = document.getElementById('vb-name').value.trim() || 'Campaign';
+  const price = document.getElementById('vb-price').value.trim();
+  const promo = document.getElementById('vb-promo').value.trim();
+  const dt = document.getElementById('vb-date').value.trim();
+
+  const slotsYaml = VISUAL_SLOTS.map(s => {
+    let blk = `    - id: "${s.id}"\n      type: "${s.type}"\n      platform: "${s.platform}"\n      market: "${s.market}"\n      language: "${s.language}"\n`;
+    if (s.rule_pack) blk += `      rule_pack: "${s.rule_pack}"\n`;
+    blk += `      required: true\n      count: 1\n      requirements:\n        aspect_ratio:\n          value: "${s.aspect_ratio}"\n`;
+    if (s.max_seconds) blk += `        duration:\n          max_seconds: ${s.max_seconds}\n`;
+    return blk;
+  }).join('');
+
+  document.getElementById('manifest-input').value = `manifest_version: "1.0"
+project:
+  id: "${pid}"
+  client: "${client}"
+  name: "${name}"
+brief:
+  version: 1
+  source: "visual-builder"
+cross_asset_rules:
+  expected_price: "${price}"
+  expected_promo_code: "${promo}"
+  expected_campaign_date: "${dt}"
+  require_consistent_entities: true
+delivery:
+  slots:
+${slotsYaml}approval:
+  human_review_required: true
+  ai_results_require_confirmation: true`;
+}
+
+async function validateManifest() {
+  const manifest_yaml = document.getElementById('manifest-input').value;
+  const res = await fetch('/api/manifest/validate', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ manifest_yaml })
+  }).then(r => r.json());
+  const st = document.getElementById('matrix-status');
+  if (!res.valid) { st.innerHTML = `<span class="badge b-FAIL">INVALID</span> ` + res.errors.join('; '); return; }
+  st.innerHTML = `<span class="badge b-PASS">VALID CDM v1.0</span> SHA-256: <code>${res.manifest_sha256.slice(0, 16)}</code> · ${res.slots.length} slot(s)`;
+  document.getElementById('tbl-slots').innerHTML = res.slots.map(s =>
+    `<tr><td><code>${s.id}</code></td><td>${s.type}</td><td>${s.platform || '-'}</td><td>${s.market || '-'} / ${s.language || '-'}</td><td>${s.rule_pack || '-'}</td></tr>`
+  ).join('');
+  document.getElementById('impact-old').value = manifest_yaml;
+  document.getElementById('impact-new').value = manifest_yaml.replace('max_seconds: 15', 'max_seconds: 12');
+}
+
+// --- Validation Center: Drag & Drop Media + SSE Stream + Filters + Safe-Zone Inspector ---
+function attachJobStream(job) {
+  if (job.delivery_dir) document.getElementById('qc-dir').value = job.delivery_dir;
+  const wrap = document.getElementById('qc-progress-wrap');
+  const bar = document.getElementById('qc-progress-bar');
+  const lbl = document.getElementById('qc-progress-label');
+  const pctEl = document.getElementById('qc-progress-pct');
+  wrap.style.display = 'block';
+  bar.style.width = '8%';
+  lbl.textContent = 'Running 5-Layer QC Engine...';
+  pctEl.textContent = '8%';
+
+  const es = new EventSource(job.stream_url);
+  es.onmessage = async (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.total > 0) {
+      const pct = Math.min(99, Math.round((msg.done / msg.total) * 100));
+      bar.style.width = pct + '%';
+      pctEl.textContent = pct + '%';
+      if (msg.file) lbl.textContent = `[${msg.phase}] ${msg.done}/${msg.total} — ${msg.file}`;
+    }
+    if (msg.status === 'completed' || msg.status === 'failed') {
+      es.close();
+      const finalJob = await fetch('/api/qc/jobs/' + job.job_id).then(res => res.json());
+      if (finalJob.status === 'failed') { lbl.textContent = 'QC Failed: ' + finalJob.error; return; }
+      bar.style.width = '100%';
+      pctEl.textContent = '100%';
+      LAST_REPORT = finalJob.result.report;
+      lbl.textContent = `Completed (${LAST_REPORT.inventory.total_assets_scanned} assets · Overall: ${LAST_REPORT.overall_status})`;
+      document.getElementById('kpi-status').textContent = LAST_REPORT.overall_status;
+      document.getElementById('qc-evidence').textContent = JSON.stringify({
+        inventory: LAST_REPORT.inventory,
+        counts_by_status: LAST_REPORT.counts_by_status,
+        cache_stats: LAST_REPORT.cache_stats
+      }, null, 2);
+      document.getElementById('receipt-preview').textContent = JSON.stringify(finalJob.result.receipt, null, 2);
+      renderFilteredQC();
+      loadDashboard();
+    }
+  };
+}
+
+async function uploadDroppedMedia(fileList) {
+  const fd = new FormData();
+  for (const f of fileList) fd.append('files', f, f.name);
+  fd.append('manifest_yaml', document.getElementById('manifest-input').value);
+  fd.append('enable_ocr', document.getElementById('qc-ocr').checked ? 'true' : 'false');
+  const r = await fetch('/api/qc/upload-and-run', { method: 'POST', body: fd });
+  const job = await r.json();
+  if (!r.ok) { alert(JSON.stringify(job)); return; }
+  attachJobStream(job);
+}
+
+wireDropzone(document.getElementById('media-drop'), files => uploadDroppedMedia(files));
+document.getElementById('media-files-input').addEventListener('change', e => { if (e.target.files.length) uploadDroppedMedia(e.target.files); });
+document.getElementById('media-folder-input').addEventListener('change', e => { if (e.target.files.length) uploadDroppedMedia(e.target.files); });
+
+async function runQC() {
+  const delivery_dir = document.getElementById('qc-dir').value.trim();
+  const manifest_yaml = document.getElementById('manifest-input').value;
+  const enable_ocr = document.getElementById('qc-ocr').checked;
+  const r = await fetch('/api/qc/jobs', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ delivery_dir, manifest_yaml, enable_ocr })
+  });
+  const job = await r.json();
+  if (!r.ok) { alert(JSON.stringify(job)); return; }
+  attachJobStream(job);
+}
+
+function setStatusFilter(st, btnEl) {
+  STATUS_FILTER = st;
+  document.querySelectorAll('.filter-bar .pill').forEach(p => p.classList.toggle('active', p.dataset.st === st));
+  renderFilteredQC();
+}
+
+function renderFilteredQC() {
+  if (!LAST_REPORT) return;
+  const layer = document.getElementById('filter-layer').value;
+  const q = document.getElementById('filter-search').value.toLowerCase().trim();
+  const rows = LAST_REPORT.results.filter(item => {
+    if (STATUS_FILTER !== 'ALL' && item.status !== STATUS_FILTER) return false;
+    if (layer !== 'ALL' && String(item.layer) !== layer) return false;
+    if (q && !(item.rule_id + ' ' + (item.slot_id || '') + ' ' + item.message + ' ' + (item.asset_path || '')).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  document.getElementById('tbl-qc').innerHTML = rows.map((item, idx) => {
+    const friendly = humanizeRule(item);
+    return `<tr class="clickable" onclick="inspectResult(${LAST_REPORT.results.indexOf(item)}, this)">
+      <td><span class="badge b-${item.status}">${item.status}</span></td>
+      <td>L${item.layer}</td>
+      <td><strong>${friendly.title}</strong><div class="muted" style="font-family:var(--mono);font-size:11px;">${item.rule_id}</div></td>
+      <td>${item.slot_id || '-'}</td>
+      <td>${item.message}${friendly.tip ? `<div class="muted" style="font-size:11.5px;margin-top:2px;">→ ${friendly.tip}</div>` : ''}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" class="muted">No results match current filters.</td></tr>';
+}
+
+async function inspectResult(index, rowEl) {
+  document.querySelectorAll('#tbl-qc tr').forEach(tr => tr.classList.remove('selected'));
+  if (rowEl) rowEl.classList.add('selected');
+  const item = LAST_REPORT.results[index];
+  SELECTED_RESULT = item;
+  document.getElementById('qc-evidence').textContent = JSON.stringify(item, null, 2);
+  document.getElementById('inspector-actions').style.display = 'flex';
+  document.getElementById('decision-feedback').textContent = '';
+
+  const pbox = document.getElementById('inspector-preview');
+  if (!item.asset_path) {
+    pbox.innerHTML = '<span style="color:#94a3b8;font-size:12px;">Contract-level rule (no single visual asset).</span>';
+    return;
+  }
+  pbox.innerHTML = '<span style="color:#94a3b8;font-size:12px;">Rendering Safe-Zone overlay...</span>';
+  const res = await fetch('/api/preview/safezone', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ file_path: item.asset_path, slot_id: item.slot_id, manifest_yaml: document.getElementById('manifest-input').value })
+  }).then(r => r.json());
+  pbox.innerHTML = res.preview_uri
+    ? `<img src="${res.preview_uri}" alt="Safe-Zone Preview" />`
+    : `<span style="color:#94a3b8;font-size:12px;">Preview unavailable (${res.media_type || 'file'}).</span>`;
+}
+
+async function recordDecision(decision) {
+  if (!SELECTED_RESULT || !LAST_REPORT) return;
+  const res = await fetch('/api/decisions', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      project_id: LAST_REPORT.project_id,
+      target_type: 'validation_result',
+      target_id: SELECTED_RESULT.rule_id,
+      decision,
+      reviewer: 'Studio Producer',
+      asset_sha256: SELECTED_RESULT.asset_sha256
+    })
+  }).then(r => r.json());
+  document.getElementById('decision-feedback').textContent = `Saved ${res.decision} (${res.decision_id})`;
+  loadDashboard();
+}
+
+// --- Impact & Delivery Center ---
+async function runImpact() {
+  const old_manifest_yaml = document.getElementById('impact-old').value;
+  const new_manifest_yaml = document.getElementById('impact-new').value;
+  const delivery_dir = document.getElementById('qc-dir').value.trim() || null;
+  const data = await fetch('/api/impact/analyze', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ old_manifest_yaml, new_manifest_yaml, delivery_dir })
+  }).then(r => r.json());
+  document.getElementById('impact-out').textContent = JSON.stringify(data, null, 2);
+}
+
+async function exportDelivery() {
+  const delivery_dir = document.getElementById('qc-dir').value.trim();
+  const manifest_yaml = document.getElementById('manifest-input').value;
+  const output_dir = document.getElementById('export-out-dir').value.trim();
+  const r = await fetch('/api/delivery/export', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ delivery_dir, manifest_yaml, output_dir })
+  });
+  const data = await r.json();
+  if (!r.ok) { alert(JSON.stringify(data)); return; }
+  document.getElementById('export-status').innerHTML = `<span class="badge b-PASS">ISSUED</span> Package <code>${data.delivery_package_id}</code> exported (JSON + PDF + Client Review HTML) to <code>${output_dir}</code>`;
+  document.getElementById('receipt-preview').textContent = JSON.stringify(data.receipt, null, 2);
+}
+
+async function downloadReviewBundle() {
+  const delivery_dir = document.getElementById('qc-dir').value.trim();
+  if (!delivery_dir) { alert('Drop media files or run a QC check first.'); return; }
+  const manifest_yaml = document.getElementById('manifest-input').value;
+  const r = await fetch('/api/delivery/review-bundle/download', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ delivery_dir, manifest_yaml })
+  });
+  if (!r.ok) { alert('Could not generate review bundle.'); return; }
+  const blob = await r.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'briefgate-client-review-bundle.html';
+  a.click();
+}
+
+
+
+const US_PRESETS = {
+  bfcm: `manifest_version: "1.0"
+project:
+  id: "US-BFCM-2026"
+  client: "Acme DTC"
+  name: "Black Friday / Cyber Monday Pack"
+brief:
+  version: 1
+  source: "preset:us-bfcm"
+cross_asset_rules:
+  expected_price: "$29.99"
+  expected_promo_code: "BFCM40"
+  expected_campaign_date: "12/01/2026"
+  require_consistent_entities: true
+delivery:
+  slots:
+    - id: "tiktok-9x16"
+      type: "video"
+      platform: "TikTok"
+      market: "US"
+      language: "en-US"
+      rule_pack: "tiktok/in-feed"
+      required: true
+      count: 1
+      requirements:
+        duration:
+          max_seconds: 15
+    - id: "meta-feed-4x5"
+      type: "image"
+      platform: "Meta"
+      market: "US"
+      language: "en-US"
+      required: true
+      count: 1
+      requirements:
+        format:
+          allowed: ["jpg", "png"]
+        aspect_ratio:
+          value: "4:5"
+        color_mode:
+          allowed: ["RGB", "RGBA"]
+    - id: "google-pmax-1x1"
+      type: "image"
+      platform: "Google Ads"
+      market: "US"
+      language: "en-US"
+      rule_pack: "google-ads/pmax"
+      required: true
+      count: 1
+approval:
+  human_review_required: true
+  ai_results_require_confirmation: true`,
+  ctv: `manifest_version: "1.0"
+project:
+  id: "US-CTV-2026"
+  client: "US Brand"
+  name: "US Broadcast & CTV Spot Pack"
+brief:
+  version: 1
+  source: "preset:us-ctv"
+cross_asset_rules:
+  banned_words: ["#1", "100% Guaranteed", "Clinically Proven"]
+  require_consistent_entities: true
+delivery:
+  slots:
+    - id: "ctv-hero-30s"
+      type: "video"
+      platform: "CTV"
+      market: "US"
+      language: "en-US"
+      rule_pack: "broadcast/atsc-a85-us"
+      required: true
+      count: 1
+      requirements:
+        aspect_ratio:
+          value: "16:9"
+        duration:
+          max_seconds: 30
+    - id: "yt-cutdown-15s"
+      type: "video"
+      platform: "YouTube"
+      market: "US"
+      language: "en-US"
+      rule_pack: "youtube/video-ads"
+      required: true
+      count: 1
+      requirements:
+        duration:
+          max_seconds: 15
+approval:
+  human_review_required: true
+  ai_results_require_confirmation: true`,
+  pmax: `manifest_version: "1.0"
+project:
+  id: "US-PMAX-2026"
+  client: "Growth Team"
+  name: "Google Performance Max Starter"
+brief:
+  version: 1
+  source: "preset:google-pmax"
+delivery:
+  slots:
+    - id: "pmax-square-1x1"
+      type: "image"
+      platform: "Google Ads"
+      market: "US"
+      language: "en-US"
+      rule_pack: "google-ads/pmax"
+      required: true
+      count: 1
+    - id: "pmax-landscape-191"
+      type: "image"
+      platform: "Google Ads"
+      market: "US"
+      language: "en-US"
+      required: true
+      count: 1
+      requirements:
+        format:
+          allowed: ["jpg", "png"]
+        aspect_ratio:
+          value: "1.91:1"
+        file_size:
+          max_mb: 5
+approval:
+  human_review_required: true
+  ai_results_require_confirmation: true`
+};
+
+const FRIENDLY_RULES = {
+  'L2.image.color_mode': { en: ['Color Mode (RGB Required)', 'Convert CMYK print file to RGB before uploading to ad platforms.'], zh: ['图片色彩模式（需 RGB）', '这是印刷用 CMYK 格式，投放前请转为 RGB。'] },
+  'L2.video.cfr': { en: ['Frame Rate Stability (CFR)', 'Variable Frame Rate (VFR) causes audio drift; re-export as Constant Frame Rate.'], zh: ['帧率稳定性（需恒定帧率）', '可变帧率易导致音画不同步，建议重新导出恒定帧率。'] },
+  'L2.audio.loudness_lufs': { en: ['Audio Loudness (LUFS/LKFS)', 'Normalize audio volume to match platform loudness spec.'], zh: ['音频响度不达标', '音量偏低或偏高，建议执行响度归一化。'] },
+  'L4.cross_asset.price_consistency': { en: ['Promo Price Mismatch', 'Price shown in this asset conflicts with the active client brief.'], zh: ['促销价格不一致', '该素材中的价格与当前客户需求冲突，请核对修改源素材。'] },
+  'L4.cross_asset.promo_code_consistency': { en: ['Promo Code Mismatch', 'Coupon/promo code does not match the active campaign code.'], zh: ['优惠码不一致', '该素材中的优惠码与活动规定不符，请更新后复检。'] },
+  'L4.subtitle.video_duration_sync': { en: ['Subtitle Timing Overflow', 'Caption cues extend past the end of the video cutdown.'], zh: ['字幕时长超出视频', '字幕结束时间晚于对应视频时长，请裁切或重对齐时间轴。'] },
+  'L5.contract.slot_missing': { en: ['Missing Deliverable File', 'Required creative slot from the client brief has not been delivered yet.'], zh: ['缺少必交素材', '客户合同要求的该交付槽位尚未交齐文件。'] },
+  'L5.contract.slot_fulfilled': { en: ['Deliverable Slot Matched', ''], zh: ['交付槽位已匹配', ''] }
+};
+
+function humanizeRule(item) {
+  const lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
+  const entry = FRIENDLY_RULES[item.rule_id];
+  if (entry) return { title: entry[lang][0], tip: item.status === 'FAIL' ? (item.remediation_hint || entry[lang][1]) : '' };
+  return { title: item.layer_name || item.rule_id, tip: item.remediation_hint || '' };
+}
+
+async function applyPreset(key) {
+  if (!US_PRESETS[key]) return;
+  document.getElementById('manifest-input').value = US_PRESETS[key];
+  await validateManifest();
+  goPage('validation');
+}
+
+async function runLiveDemo() {
+  const r = await fetch('/api/demo/run', { method: 'POST' });
+  const job = await r.json();
+  if (!r.ok) { alert(JSON.stringify(job)); return; }
+  if (job.manifest_yaml) {
+    document.getElementById('manifest-input').value = job.manifest_yaml;
+    validateManifest();
+  }
+  goPage('validation');
+  attachJobStream(job);
+}
+
+const I18N = {
+  en: {
+    brand_sub: 'Creative Delivery Contract Studio',
+    cmd_hint: 'Quick jump & search...',
+    nav_01: 'Project Dashboard', nav_02: 'Brief Workspace', nav_03: 'Delivery Matrix',
+    nav_04: 'Validation Center', nav_05: 'Version & Impact', nav_06: 'Delivery Center',
+    priv_title: 'Local-First Mode Active',
+    priv_body: 'Drag & drop files stay 100% on your machine. Zero cloud uploads.',
+    h_dash: 'Project Dashboard', h_brief: 'Brief Workspace', h_matrix: 'Delivery Matrix',
+    h_val: 'Validation Center', h_impact: 'Version Intelligence & Requirement Change Impact', h_deliv: 'Delivery Center',
+    drop_brief: 'Drop Client Brief here (PDF, Word, Excel, CSV, Email)',
+    drop_media: 'Drag & Drop Videos, Images, Subtitles or HTML5 ZIPs here',
+    btn_parse: 'Parse Brief → Draft Contract', btn_validate: 'Validate Contract',
+    btn_run_qc: 'Run Folder QC', btn_impact: 'Analyze Change Impact',
+    btn_dl_review: 'Download Client Review Bundle (.html)', btn_export_pkg: 'Export Full Package (JSON + PDF)',
+    h_inspector: 'Safe-Zone Preview & Evidence Inspector',
+    btn_demo: '▶ Try Live US Demo (3s)',
+    preset_title: 'Quick-Start US Campaign Presets (Zero YAML Required)',
+    preset_sub: 'Pick a template and drop your campaign folder to start checking in seconds.'
+  },
+  zh: {
+    brand_sub: '创意项目交付合同与自动验收工作台',
+    cmd_hint: '快速跳转与搜索功能...',
+    nav_01: '项目总览', nav_02: '需求解析台', nav_03: '交付矩阵',
+    nav_04: '质检中心', nav_05: '版本与变更影响', nav_06: '交付与回执中心',
+    priv_title: '本地优先隐私模式已开启',
+    priv_body: '所有拖入的素材与客户需求均 100% 在本机处理，零云端上传。',
+    h_dash: '项目总览', h_brief: '需求解析台（Brief Workspace）', h_matrix: '交付矩阵（Delivery Matrix）',
+    h_val: '多层质检中心（Validation Center）', h_impact: '版本追踪与需求变更影响分析', h_deliv: '交付证明与客户审阅中心',
+    drop_brief: '将客户需求文档拖放到此处（支持 PDF、Word、Excel、CSV、邮件）',
+    drop_media: '将视频、图片、字幕或 HTML5 广告包直接拖放到此处',
+    btn_parse: '解析需求 → 生成合同草稿', btn_validate: '校验交付合同',
+    btn_run_qc: '开始目录质检', btn_impact: '分析需求变更影响',
+    btn_dl_review: '下载离线客户审阅包 (.html)', btn_export_pkg: '导出完整交付包 (JSON + PDF)',
+    h_inspector: '安全区叠图预览与证据检视台',
+    btn_demo: '▶ 一键体验美区实战 Demo (3秒)',
+    preset_title: '一键美区常用交付模板（无需手写 YAML）',
+    preset_sub: '点选行业模板，直接拖入素材文件夹即可 10 秒开检。'
+  }
+};
+
+function setLang(lang) {
+  const dict = I18N[lang] || I18N.en;
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+  document.getElementById('lang-zh').classList.toggle('active', lang === 'zh');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (dict[k]) el.textContent = dict[k];
+  });
+  try { localStorage.setItem('briefgate_lang', lang); } catch (_) {}
+}
+setLang((() => { try { return localStorage.getItem('briefgate_lang') || 'en'; } catch (_) { return 'en'; } })());
+
+loadDashboard();
+validateManifest();
+</script>
+</body>
+</html>

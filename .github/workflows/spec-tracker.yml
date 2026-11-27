@@ -1,0 +1,54 @@
+name: Official Ad Spec Change Tracker
+
+on:
+  schedule:
+    - cron: "0 2 * * 1" # Every Monday at 02:00 UTC
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  track-specs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PyYAML
+        run: pip install PyYAML
+
+      - name: Check official platform spec pages for drift
+        id: spec-check
+        run: |
+          python3 scripts/check_spec_updates.py > spec-diff.json
+          cat spec-diff.json
+          COUNT=$(python3 -c "import json; print(json.load(open('spec-diff.json'))['requires_review_count'])")
+          echo "review_count=$COUNT" >> "$GITHUB_OUTPUT"
+
+      - name: Flag Rule Packs for Human Review
+        if: steps.spec-check.outputs.review_count != '0'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const data = JSON.parse(fs.readFileSync('spec-diff.json', 'utf8'));
+            const changed = data.changes.filter(c => c.requires_human_review);
+            const body = [
+              '## Official Platform Ad Spec Change Detected',
+              '',
+              'The following official source URLs changed since the last verified snapshot. Per BriefGate policy, active rule packs are **never auto-mutated** — please review and update the YAML rule pack manually:',
+              '',
+              ...changed.map(c => `- **${c.pack_id}** (${c.platform}): ${c.official_source_url}`)
+            ].join('\n');
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `[Spec Tracker] ${changed.length} platform rule pack(s) require review`,
+              body
+            });

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>US Broadcast &amp; CTV ATSC A/85 Delivery Spec Checklist (-24 LKFS, 29.97 fps) — BriefGate</title>
+<meta name="description" content="Complete US CTV and broadcast delivery checklist: ATSC A/85 -24 LKFS loudness, -2.0 dBTP true peak, strict 23.976/29.97 fps NTSC CFR, closed captions, and FTC claim QA." />
+<link rel="canonical" href="https://waterdolphinkiller.github.io/briefgate/us-ctv-atsc-a85-delivery-spec.html" />
+<meta property="og:title" content="US Broadcast &amp; CTV ATSC A/85 Delivery Spec Checklist (-24 LKFS, 29.97 fps)" />
+<meta property="og:image" content="https://waterdolphinkiller.github.io/briefgate/social-preview.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "US Broadcast & CTV ATSC A/85 Delivery Spec Checklist (-24 LKFS, 29.97 fps)",
+  "description": "Technical verification standards for US television and Connected TV (CTV) commercials including ATSC A/85 loudness, NTSC frame rate discipline, and FTC compliance.",
+  "author": { "@type": "Organization", "name": "BriefGate" },
+  "datePublished": "2026-11-28",
+  "dateModified": "2026-11-28"
+}
+</script>
+<style>
+  :root { --bg: #f6f5f1; --surface: #ffffff; --subtle: #efede7; --ink: #16181d; --muted: #5b616e; --border: #dcd8ce; --accent: #184e3b; --accent-soft: #e6f2ed; --mono: ui-monospace, Menlo, Consolas, monospace; --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.7; }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 24px; }
+  .nav { max-width: 860px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+  a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  article { max-width: 860px; margin: 36px auto 72px; padding: 0 24px; }
+  h1 { font-size: 36px; line-height: 1.18; letter-spacing: -0.025em; margin: 0 0 14px; }
+  h2 { font-size: 23px; margin: 36px 0 10px; }
+  .answer-box { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 18px 20px; border-radius: 0 10px 10px 0; margin: 20px 0 28px; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); margin: 18px 0 26px; font-size: 14px; }
+  th, td { padding: 11px 13px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: var(--subtle); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  pre { background: #111318; color: #e5e7eb; padding: 16px; border-radius: 10px; overflow: auto; font-family: var(--mono); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a href="./index.html">← Back to BriefGate Home &amp; Free Tools</a>
+    <a href="https://github.com/waterdolphinkiller/briefgate" target="_blank" rel="noopener">GitHub ★</a>
+  </div>
+</header>
+<article>
+  <h1>US Broadcast &amp; CTV ATSC A/85 Delivery Spec Checklist</h1>
+  <p style="color:var(--muted);">Updated November 2026 · Built for US Post Houses, CTV Buyers &amp; Regulated Brand Studios</p>
+
+  <div class="answer-box">
+    <strong>Quick Answer:</strong> US television and Connected TV (CTV) masters must target <strong>-24 LKFS (±2 LU) integrated loudness</strong> under the <strong>ATSC A/85 (CALM Act)</strong> standard, cap True Peak at <strong>-2.0 dBTP</strong>, deliver at <strong>48 kHz</strong> audio sample rate, and enforce strict <strong>Constant Frame Rate (CFR)</strong> NTSC timing (<strong>23.976 fps</strong> or <strong>29.97 fps</strong> — never integer 30.000 fps when 29.97 is specified).
+  </div>
+
+  <h2>3 Silent Technical Rejections That Cost US Studios Re-Delivery Fees</h2>
+  <p>Broadcasters and CTV SSPs rarely reject a spot because the cinematography looks bad — they reject it automatically at ingest because of three invisible technical traps:</p>
+  <ol>
+    <li><strong>Integer 30.000 fps slipping past loose checkers:</strong> Many lightweight ad checkers apply a sloppy <code>±0.5 fps</code> tolerance, letting a 30.000 fps export pass a <code>29.97 fps</code> NTSC spec. BriefGate enforces a tight <code>±0.015 fps</code> tolerance plus packet-level VFR/CFR inspection.</li>
+    <li><strong>EU EBU R128 vs. US ATSC A/85 mismatch:</strong> European broadcast packs require 25 fps PAL and -23 LUFS / -1.0 dBTP, whereas US CTV expects 23.976/29.97 fps and -24 LKFS / -2.0 dBTP. BriefGate ships both <code>broadcast/atsc-a85-us</code> and <code>broadcast/ebu-r128</code>.</li>
+    <li><strong>Unapproved FTC superlatives in captions:</strong> Regulated healthcare, fintech, and CPG brands cannot ship unsubstantiated claims like <code>#1</code>, <code>100% Guaranteed</code>, or <code>Clinically Proven</code> in burned-in supers or <code>en-US</code> closed captions.</li>
+  </ol>
+
+  <h2>US ATSC A/85 vs. EU EBU R128 Technical Comparison</h2>
+  <table>
+    <thead><tr><th>Parameter</th><th>US ATSC A/85 (<code>broadcast/atsc-a85-us</code>)</th><th>EU EBU R128 (<code>broadcast/ebu-r128</code>)</th></tr></thead>
+    <tbody>
+      <tr><td>Target Integrated Loudness</td><td><strong>-24 LKFS</strong> (-26 to -22 LKFS)</td><td>-23 LUFS (-24 to -22 LUFS)</td></tr>
+      <tr><td>Max True Peak</td><td><strong>-2.0 dBTP</strong></td><td>-1.0 dBTP</td></tr>
+      <tr><td>Frame Rate (CFR Required)</td><td><strong>23.976 – 59.94 fps (NTSC)</strong></td><td>25 – 50 fps (PAL)</td></tr>
+      <tr><td>Title-Safe Overlay</td><td>SMPTE 90% (5% all sides)</td><td>EBU R95</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Ready-to-Use BriefGate CDM v1.0 Snippet</h2>
+  <pre>delivery:
+  slots:
+    - id: "us-ctv-hero-30s"
+      type: "video"
+      platform: "CTV"
+      market: "US"
+      language: "en-US"
+      rule_pack: "broadcast/atsc-a85-us"
+      requirements:
+        aspect_ratio: { value: "16:9" }
+        duration: { min_seconds: 29.8, max_seconds: 30.2 }</pre>
+
+  <p style="margin-top:32px;font-size:14px;color:var(--muted);">Related US Guides: <a href="./tiktok-reels-safe-zone-guide.html">2026 TikTok &amp; Instagram Reels Safe-Zone Guide</a> · <a href="./agency-creative-qa-workflow.html">Agency Creative Delivery QA Workflow &amp; MCP Gate</a></p>
+</article>
+</body>
+</html>

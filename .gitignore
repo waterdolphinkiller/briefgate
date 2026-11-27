@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+*.sqlite
+*.db
+.briefgate/
+tests/fixtures_generated/
+.pytest_cache/
+.DS_Store
+Thumbs.db

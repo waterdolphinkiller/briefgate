@@ -1,0 +1,12 @@
+services:
+  briefgate:
+    build: .
+    container_name: briefgate-local
+    ports:
+      - "8420:8420"
+    volumes:
+      - ./workspace:/workspace
+      - ./.briefgate:/root/.briefgate
+    environment:
+      - BRIEFGATE_DB_PATH=/root/.briefgate/evidence.sqlite
+    restart: unless-stopped

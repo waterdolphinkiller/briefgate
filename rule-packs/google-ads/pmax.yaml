@@ -1,0 +1,21 @@
+pack_id: "google-ads/pmax"
+platform: "Google Ads"
+placement: "Performance Max Square Image"
+rule_version: "2026.11.1"
+effective_date: "2026-11-01"
+last_checked_date: "2026-11-28"
+official_source_url: "https://support.google.com/google-ads/answer/13676244"
+market_scope: ["GLOBAL"]
+requirements:
+  format:
+    allowed: ["jpg", "jpeg", "png"]
+  aspect_ratio:
+    value: "1:1"
+    tolerance: 0.02
+  resolution:
+    min_width: 300
+    min_height: 300
+  file_size:
+    max_mb: 5.0
+  color_mode:
+    allowed: ["RGB", "RGBA"]

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>2026 TikTok &amp; Instagram Reels Safe-Zone Guide (1080×1920 Pixel Spec) — BriefGate</title>
+<meta name="description" content="Exact 2026 TikTok In-Feed and Instagram Reels 9:16 safe-zone pixel margins on 1080x1920 video ads. Prevent captions, CTAs, and prices from being covered by platform UI." />
+<link rel="canonical" href="https://waterdolphinkiller.github.io/briefgate/tiktok-reels-safe-zone-guide.html" />
+<meta property="og:title" content="2026 TikTok &amp; Instagram Reels Safe-Zone Guide (1080×1920 Pixel Spec)" />
+<meta property="og:description" content="Exact pixel margins for TikTok In-Feed, Instagram Reels, YouTube Shorts, and US CTV spots — plus a free in-browser Safe-Zone Overlay Checker." />
+<meta property="og:image" content="https://waterdolphinkiller.github.io/briefgate/social-preview.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "How to Check TikTok and Instagram Reels Safe Zones Before Ad Launch",
+  "description": "Step-by-step pixel margins and automated verification workflow to ensure 9:16 vertical ad copy, promo codes, and CTAs stay clear of TikTok and Reels UI buttons.",
+  "step": [
+    {"@type": "HowToStep", "name": "Verify 9:16 Canvas Dimensions", "text": "Export vertical creatives at 1080x1920 (exact 9:16 ratio) with 0 degree rotation metadata."},
+    {"@type": "HowToStep", "name": "Apply Platform UI Obstruction Margins", "text": "Keep text and promo codes outside TikTok's Top 12% (230px), Bottom 25% (480px), and Right 15% (162px) action rail, and Instagram Reels' Top 14% (269px) and Bottom 35% (672px) caption overlay."},
+    {"@type": "HowToStep", "name": "Overlay & Batch-Verify Locally", "text": "Drop frames into BriefGate's browser Safe-Zone Checker or run `briefgate review-bundle` to composite red UI masks across an entire campaign folder."}
+  ]
+}
+</script>
+<style>
+  :root { --bg: #f6f5f1; --surface: #ffffff; --subtle: #efede7; --ink: #16181d; --muted: #5b616e; --border: #dcd8ce; --accent: #184e3b; --accent-soft: #e6f2ed; --mono: ui-monospace, Menlo, Consolas, monospace; --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.7; }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 24px; }
+  .nav { max-width: 860px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+  a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  a:hover { text-decoration: underline; }
+  article { max-width: 860px; margin: 36px auto 72px; padding: 0 24px; }
+  h1 { font-size: 36px; line-height: 1.18; letter-spacing: -0.025em; margin: 0 0 14px; }
+  h2 { font-size: 23px; margin: 36px 0 10px; letter-spacing: -0.015em; }
+  .answer-box { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 18px 20px; border-radius: 0 10px 10px 0; margin: 20px 0 28px; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); margin: 18px 0 26px; font-size: 14px; }
+  th, td { padding: 11px 13px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: var(--subtle); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .cta { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-top: 32px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+  .btn { background: var(--accent); color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 14px; }
+  .btn:hover { text-decoration: none; opacity: 0.92; }
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a href="./index.html">← Back to BriefGate Home &amp; Free Tools</a>
+    <a href="https://github.com/waterdolphinkiller/briefgate" target="_blank" rel="noopener">GitHub ★</a>
+  </div>
+</header>
+<article>
+  <h1>2026 TikTok &amp; Instagram Reels Safe-Zone Guide (1080×1920 Pixel Margins)</h1>
+  <p style="color:var(--muted);">Updated November 2026 · For US Performance Agencies, Paid Social Media Buyers &amp; Video Editors</p>
+
+  <div class="answer-box">
+    <strong>Quick Answer:</strong> On a standard <code>1080×1920</code> (9:16) vertical ad, keep all headlines, promo codes, and burned-in captions inside the clear center box: leave at least <strong>12% top (230px), 25% bottom (480px), and 15% right (162px)</strong> clear for <strong>TikTok In-Feed</strong>, and <strong>14% top (269px), 35% bottom (672px), and 6% left/right (65px)</strong> clear for <strong>Instagram Reels</strong>. If you ship one master cut for both platforms, use the stricter <strong>combined envelope: 14% top, 35% bottom, 6% left, 15% right</strong>.
+  </div>
+
+  <h2>Why Beautiful 9:16 Ads Still Fail Once They Go Live</h2>
+  <p>Every paid-social producer has watched this happen: a motion designer sends over a gorgeous 15-second Black Friday cutdown. Everyone approves it in a clean desktop player. Two hours after launch, the client texts a screenshot from their iPhone — the <strong><code>BFCM40</code></strong> promo code is buried directly behind TikTok's like/comment stack, and the FTC disclaimer sits underneath Instagram's "Shop Now" drawer.</p>
+  <p>Desktop video players never show mobile platform chrome. Checking safe zones manually in Premiere or After Effects breaks down the moment an agency ships 36 variants across 3 concepts, 2 languages, and 2 aspect ratios.</p>
+
+  <h2>Exact 2026 Safe-Zone Margin Table (1080×1920 &amp; 1920×1080)</h2>
+  <table>
+    <thead><tr><th>Placement</th><th>Top Obstruction</th><th>Bottom Obstruction</th><th>Left Margin</th><th>Right Margin</th><th>BriefGate Rule Pack</th></tr></thead>
+    <tbody>
+      <tr><td><strong>TikTok In-Feed (9:16)</strong></td><td>12% (230 px)</td><td>25% (480 px)</td><td>5% (54 px)</td><td>15% (162 px)</td><td><code>tiktok/in-feed</code></td></tr>
+      <tr><td><strong>Instagram Reels (9:16)</strong></td><td>14% (269 px)</td><td>35% (672 px)</td><td>6% (65 px)</td><td>6% (65 px)</td><td><code>meta/instagram-reels</code></td></tr>
+      <tr><td><strong>Cross-Platform Safe Master (9:16)</strong></td><td>14% (269 px)</td><td>35% (672 px)</td><td>6% (65 px)</td><td>15% (162 px)</td><td>Custom CDM override</td></tr>
+      <tr><td><strong>US CTV / Broadcast (16:9)</strong></td><td>5% (54 px)</td><td>5% (54 px)</td><td>5% (96 px)</td><td>5% (96 px)</td><td><code>broadcast/atsc-a85-us</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Automating Safe-Zone Overlays Across 50+ Files Locally</h2>
+  <p>Instead of dragging PNG guide templates onto every timeline, BriefGate automatically extracts representative frames from every video in your delivery folder, composites translucent red UI obstruction masks + an emerald safe-area boundary, and embeds them straight into an offline <code>client-review-bundle.html</code> file your client can approve with zero uploads.</p>
+
+  <div class="cta">
+    <div>
+      <strong>Test your ad frame right now (zero upload)</strong><br />
+      <span style="font-size:14px;color:var(--muted);">Drop any JPG/PNG into our free browser Safe-Zone Checker and export an annotated preview.</span>
+    </div>
+    <a class="btn" href="./index.html#tools">Open Free Safe-Zone Checker →</a>
+  </div>
+
+  <p style="margin-top:32px;font-size:14px;color:var(--muted);">Related US Guides: <a href="./us-ctv-atsc-a85-delivery-spec.html">US CTV &amp; Broadcast ATSC A/85 Delivery Spec</a> · <a href="./agency-creative-qa-workflow.html">Agency Creative Delivery QA Workflow &amp; MCP Gate</a></p>
+</article>
+</body>
+</html>

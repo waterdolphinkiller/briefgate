@@ -1,0 +1,31 @@
+pack_id: "youtube/video-ads"
+platform: "YouTube"
+placement: "In-Stream Video Ads"
+rule_version: "2026.11.1"
+effective_date: "2026-11-01"
+last_checked_date: "2026-11-28"
+official_source_url: "https://support.google.com/google-ads/answer/2375464"
+market_scope: ["GLOBAL"]
+requirements:
+  container:
+    allowed: ["mp4", "mov"]
+  codec:
+    allowed: ["h264", "hevc", "vp9", "av1"]
+  aspect_ratio:
+    value: "16:9"
+    tolerance: 0.03
+  resolution:
+    min_width: 1280
+    min_height: 720
+  duration:
+    min_seconds: 6
+    max_seconds: 180
+  fps:
+    min: 23.97
+    max: 60
+    cfr_required: true
+  audio:
+    required: true
+    min_lufs: -20.0
+    max_lufs: -12.0
+    max_true_peak_db: -1.0

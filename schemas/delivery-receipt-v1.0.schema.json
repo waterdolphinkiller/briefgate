@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://briefgate.dev/schemas/delivery-receipt-v1.0.schema.json",
+  "title": "BriefGate Evidence-Based Delivery Receipt v1.0",
+  "type": "object",
+  "required": [
+    "receipt_version",
+    "delivery_package_id",
+    "generated_at",
+    "engine_version",
+    "project",
+    "brief",
+    "manifest",
+    "summary",
+    "assets",
+    "validation_results",
+    "integrity_digest"
+  ],
+  "properties": {
+    "receipt_version": { "type": "string", "const": "1.0" },
+    "delivery_package_id": { "type": "string" },
+    "generated_at": { "type": "string" },
+    "engine_version": { "type": "string" },
+    "rule_pack_versions": { "type": "object" },
+    "project": { "type": "object" },
+    "brief": { "type": "object" },
+    "manifest": { "type": "object" },
+    "summary": {
+      "type": "object",
+      "required": ["overall_status", "total_slots", "matched_slots", "missing_slots", "counts_by_status"]
+    },
+    "assets": { "type": "array" },
+    "slot_assignments": { "type": "array" },
+    "validation_results": { "type": "array" },
+    "cross_asset_consistency": { "type": "object" },
+    "human_decisions": { "type": "array" },
+    "exceptions": { "type": "array" },
+    "integrity_digest": {
+      "type": "object",
+      "required": ["algorithm", "payload_sha256"]
+    }
+  }
+}

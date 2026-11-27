@@ -1,0 +1,34 @@
+pack_id: "tiktok/in-feed"
+platform: "TikTok"
+placement: "In-Feed Ads"
+rule_version: "2026.11.1"
+effective_date: "2026-11-01"
+last_checked_date: "2026-11-28"
+official_source_url: "https://ads.tiktok.com/help/article/tiktok-in-feed-ads"
+market_scope: ["GLOBAL"]
+requirements:
+  container:
+    allowed: ["mp4", "mov", "mpeg", "avi"]
+  codec:
+    allowed: ["h264", "hevc"]
+  aspect_ratio:
+    value: "9:16"
+    tolerance: 0.03
+  resolution:
+    min_width: 540
+    min_height: 960
+  duration:
+    min_seconds: 5
+    max_seconds: 60
+  file_size:
+    max_mb: 500
+  audio:
+    required: true
+    min_lufs: -24.0
+    max_lufs: -10.0
+  content:
+    safe_zone:
+      top_pct: 12
+      bottom_pct: 25
+      left_pct: 5
+      right_pct: 15

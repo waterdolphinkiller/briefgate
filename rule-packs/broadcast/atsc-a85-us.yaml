@@ -1,0 +1,31 @@
+pack_id: "broadcast/atsc-a85-us"
+platform: "Broadcast / CTV (US)"
+placement: "US ATSC A/85 NTSC Master Delivery"
+rule_version: "2026.11.1"
+effective_date: "2026-11-01"
+last_checked_date: "2026-11-28"
+official_source_url: "https://www.atsc.org/atsc-documents/a85-techniques-for-establishing-and-maintaining-audio-loudness-for-digital-television/"
+market_scope: ["US", "CA"]
+requirements:
+  container:
+    allowed: ["mov", "mxf", "mp4"]
+  fps:
+    min: 23.976
+    max: 59.94
+    cfr_required: true
+  audio:
+    required: true
+    min_lufs: -26.0
+    max_lufs: -22.0
+    max_true_peak_db: -2.0
+    min_sample_rate: 48000
+  video_qc:
+    no_black_frames: true
+    no_freeze_frames: true
+    no_rotation_tag: true
+  content:
+    safe_zone:
+      top_pct: 5
+      bottom_pct: 5
+      left_pct: 5
+      right_pct: 5

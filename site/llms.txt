@@ -1,0 +1,13 @@
+# BriefGate
+
+> Open-source, local-first Creative Delivery Contract & Verification Platform (MIT License). Turn client briefs into verifiable delivery contracts without uploading unreleased ad assets to the cloud.
+
+## Pages & Free Tools
+- [BriefGate Home & Free Browser Tools](https://waterdolphinkiller.github.io/briefgate/): In-browser Safe-Zone Checker, SRT/WebVTT + FTC Subtitle QA, US Campaign Asset Matrix Generator, and local CLI/Studio setup.
+- [2026 TikTok & Instagram Reels Safe-Zone Guide](https://waterdolphinkiller.github.io/briefgate/tiktok-reels-safe-zone-guide.html): Exact 1080x1920 pixel margins, UI obstruction zones, and safe-zone overlay automation.
+- [US Broadcast & CTV ATSC A/85 Delivery Spec Checklist](https://waterdolphinkiller.github.io/briefgate/us-ctv-atsc-a85-delivery-spec.html): -24 LKFS loudness, -2.0 dBTP true peak, strict 23.976/29.97 fps NTSC CFR, and FTC claim compliance.
+- [Agency Creative Delivery QA Workflow & MCP Gate](https://waterdolphinkiller.github.io/briefgate/agency-creative-qa-workflow.html): How performance agencies prevent Black Friday promo mismatches, track Brief v1->v2 change impact, and plug Claude Code/Cursor into `briefgate mcp`.
+- [Full Technical Reference for LLMs](https://waterdolphinkiller.github.io/briefgate/llms-full.txt): Complete architecture, CDM v1.0 schema, 5-layer QC specs, benchmarks, and competitor comparison.
+
+## Repository
+- GitHub: https://github.com/waterdolphinkiller/briefgate

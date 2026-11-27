@@ -1,0 +1,67 @@
+manifest_version: "1.0"
+
+project:
+  id: "SUMMER-2026-001"
+  client: "Demo Brand"
+  name: "Summer Campaign 2026"
+  deadline: "2026-12-31T23:59:00+08:00"
+  naming_convention: "{platform}_{slot}_{language}_{version}"
+
+brief:
+  version: 1
+  source: "client-brief-v1.txt"
+
+cross_asset_rules:
+  expected_price: "RM99"
+  expected_promo_code: "SAVE20"
+  expected_campaign_date: "31 Dec"
+  require_consistent_entities: true
+
+delivery:
+  slots:
+    - id: "video-ms-916"
+      type: "video"
+      platform: "TikTok"
+      market: "MY"
+      language: "ms-MY"
+      rule_pack: "tiktok/in-feed"
+      required: true
+      count: 1
+      requirement_sources:
+        - requirement_id: "R-001"
+          source_file: "client-brief-v1.txt"
+          page: 1
+          paragraph: 6
+          excerpt: "TikTok 9:16 vertical video (MP4, 1080x1920) must be max 15 seconds with Malay subtitles (ms-MY)."
+          confidence: 0.94
+          status: "Confirmed"
+      requirements:
+        duration:
+          max_seconds: 15
+        subtitles:
+          required: true
+          language: "ms-MY"
+        video_qc:
+          no_black_frames: true
+          no_rotation_tag: true
+
+    - id: "image-en-square"
+      type: "image"
+      platform: "Meta"
+      market: "MY"
+      language: "en"
+      rule_pack: "google-ads/pmax"
+      required: true
+      count: 1
+      requirements:
+        format:
+          allowed: ["jpg", "png"]
+        aspect_ratio:
+          value: "1:1"
+        color_mode:
+          allowed: ["RGB", "RGBA"]
+
+approval:
+  human_review_required: true
+  ai_results_require_confirmation: true
+  require_zero_fail: true

@@ -1,0 +1,13 @@
+pack_id: "custom-client/summer-promo"
+platform: "Custom"
+placement: "Multi-Channel Summer Campaign"
+rule_version: "2026.11.1"
+effective_date: "2026-11-01"
+last_checked_date: "2026-11-28"
+official_source_url: "https://briefgate.dev/docs/rule-packs/custom-client"
+market_scope: ["MY", "SG"]
+requirements:
+  content:
+    required_text: ["SAVE20", "RM99"]
+    banned_words: ["FREE FOREVER", "100% GUARANTEED"]
+    require_logo_review: true

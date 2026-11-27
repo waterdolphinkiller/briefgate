@@ -1,0 +1,80 @@
+name: "BriefGate Creative Delivery Gate"
+description: "Verify creative delivery folders against a CDM v1.0 manifest, check requirement change impact, and output PR/Slack QC reports."
+author: "BriefGate Contributors"
+branding:
+  icon: "check-circle"
+  color: "green"
+
+inputs:
+  delivery-dir:
+    description: "Path to the creative delivery folder to verify"
+    required: true
+  manifest:
+    description: "Path to the active CDM v1.0 YAML/JSON manifest"
+    required: true
+  previous-manifest:
+    description: "Optional previous manifest path for Requirement Change Impact Analysis"
+    required: false
+    default: ""
+  enable-ocr:
+    description: "Enable local Tesseract OCR for copy & cross-asset checks"
+    required: false
+    default: "false"
+  fail-on-error:
+    description: "Fail the CI workflow if overall status is FAIL"
+    required: false
+    default: "true"
+  export-dir:
+    description: "Directory to export delivery-receipt.json, PDF certificate, and client-review-bundle.html"
+    required: false
+    default: "./briefgate-reports"
+
+outputs:
+  overall-status:
+    description: "Overall 6-state QC status (PASS, FAIL, WARNING, REVIEW_REQUIRED, ...)"
+    value: ${{ steps.run-gate.outputs.status }}
+  markdown-report:
+    description: "Path to generated PR Markdown summary"
+    value: ${{ steps.run-gate.outputs.md_path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install FFmpeg & Tesseract
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq ffmpeg tesseract-ocr libzbar0
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Install BriefGate
+      shell: bash
+      run: pip install -q "${{ github.action_path }}[ocr]"
+
+    - name: Run BriefGate Delivery Gate
+      id: run-gate
+      shell: bash
+      run: |
+        OCR_FLAG="--no-ocr"
+        if [ "${{ inputs.enable-ocr }}" = "true" ]; then OCR_FLAG="--ocr"; fi
+        PREV_ARG=""
+        if [ -n "${{ inputs.previous-manifest }}" ]; then PREV_ARG="--old-manifest ${{ inputs.previous-manifest }}"; fi
+        mkdir -p "${{ inputs.export-dir }}"
+        briefgate ci-report "${{ inputs.delivery-dir }}" \
+          --manifest "${{ inputs.manifest }}" \
+          $PREV_ARG $OCR_FLAG \
+          --out-md "${{ inputs.export-dir }}/pr-summary.md" \
+          --out-slack "${{ inputs.export-dir }}/slack-payload.json" \
+          --export-bundle "${{ inputs.export-dir }}/client-review-bundle.html" \
+          --github-step-summary
+        STATUS=$(python3 -c "import json; print(json.load(open('${{ inputs.export-dir }}/delivery-receipt.json'))['summary']['overall_status'])")
+        echo "status=$STATUS" >> "$GITHUB_OUTPUT"
+        echo "md_path=${{ inputs.export-dir }}/pr-summary.md" >> "$GITHUB_OUTPUT"
+        if [ "${{ inputs.fail-on-error }}" = "true" ] && [ "$STATUS" = "FAIL" ]; then
+          echo "BriefGate Delivery Gate FAILED. See ${{ inputs.export-dir }}/pr-summary.md"
+          exit 1
+        fi

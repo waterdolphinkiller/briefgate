@@ -1,0 +1,12 @@
+Campaign ID: SUMMER-2026-001
+Client: Demo Brand
+Campaign Name: Summer Campaign 2026
+Deadline: 2026-12-31 23:59 MYT
+File Naming: {platform}_{slot}_{language}_{version}
+
+Deliverable Requirements:
+1. TikTok 9:16 vertical video (MP4, 1080x1920) must be max 15 seconds with Malay subtitles (ms-MY).
+2. Meta 1:1 square image (JPG or PNG, 1080x1080), max 5 MB.
+3. All creatives must display promo price RM99 and promo code SAVE20 valid until 31 Dec.
+4. Audio loudness should target -14 LUFS.
+5. Brand logo must appear clearly and pass brand tone review.

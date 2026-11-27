@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The 11:40 PM Black Friday Problem: Fixing Creative Delivery QA with CDM &amp; MCP — BriefGate</title>
+<meta name="description" content="How US performance agencies eliminate late-night promo code mismatches, track Brief v1 to v2 change impact, and use BriefGate's MCP Server as an automated QA gate for AI creative workflows." />
+<link rel="canonical" href="https://waterdolphinkiller.github.io/briefgate/agency-creative-qa-workflow.html" />
+<meta property="og:title" content="The 11:40 PM Black Friday Problem: Fixing Creative Delivery QA" />
+<meta property="og:image" content="https://waterdolphinkiller.github.io/briefgate/social-preview.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "The 11:40 PM Black Friday Problem: Fixing Creative Delivery QA with CDM & MCP",
+  "description": "A practical workflow story on why ad spec checkers and cloud proofing tools still let wrong promo codes ship, and how verifiable delivery contracts fix the gap.",
+  "author": { "@type": "Organization", "name": "BriefGate" },
+  "datePublished": "2026-11-28",
+  "dateModified": "2026-11-28"
+}
+</script>
+<style>
+  :root { --bg: #f6f5f1; --surface: #ffffff; --subtle: #efede7; --ink: #16181d; --muted: #5b616e; --border: #dcd8ce; --accent: #184e3b; --accent-soft: #e6f2ed; --mono: ui-monospace, Menlo, Consolas, monospace; --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.75; }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 24px; }
+  .nav { max-width: 820px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+  a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  article { max-width: 820px; margin: 36px auto 72px; padding: 0 24px; }
+  h1 { font-size: 36px; line-height: 1.18; letter-spacing: -0.025em; margin: 0 0 16px; }
+  h2 { font-size: 23px; margin: 36px 0 10px; }
+  blockquote { margin: 22px 0; padding: 16px 20px; background: var(--surface); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; font-style: italic; color: var(--ink); }
+  pre { background: #111318; color: #e5e7eb; padding: 16px; border-radius: 10px; overflow: auto; font-family: var(--mono); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a href="./index.html">← Back to BriefGate Home &amp; Free Tools</a>
+    <a href="https://github.com/waterdolphinkiller/briefgate" target="_blank" rel="noopener">GitHub ★</a>
+  </div>
+</header>
+<article>
+  <h1>The 11:40 PM Black Friday Problem: Why Agencies Still Ship Broken Ad Campaigns</h1>
+  <p style="color:var(--muted);">A Creative Operations Story · BriefGate Open Source</p>
+
+  <p>It is 11:40 PM on the Wednesday before Black Friday in New York. Your performance team has spent ten days cutting 48 variants across TikTok, Instagram Reels, Meta Feed (4:5), Google Performance Max, and a 300×250 HTML5 display banner.</p>
+  <p>Every single video passes basic file specs. The client even clicked "Approved" in a cloud proofing tool two days ago. Then, twenty minutes before media spend goes live, the brand director replies to an email thread:</p>
+
+  <blockquote>"Quick change — legal wants all 9:16 cuts trimmed from 15s to 12s, and we're dropping the starter kit from $39.99 to $29.99 with code BFCM40. Please confirm every file is updated."</blockquote>
+
+  <p>That single email breaks every traditional creative QA tool on the market. Spec checkers don't know what the client brief asked for. Proofing tools don't know which 14 of your 48 local files are affected by a 15s→12s change. And nobody notices until Friday morning that one 4:5 Meta static still says <strong>$39.99</strong> and one Spanish SRT still says <strong>BFCM25</strong>.</p>
+
+  <h2>Turning Client Briefs into Executable Contracts (CDM v1.0)</h2>
+  <p>BriefGate was built around one stubborn idea: <strong>stop checking files in isolation — verify the relationship between the client brief and the delivery folder.</strong></p>
+  <ul>
+    <li><strong>Brief Intelligence</strong> parses the PDF, Word, Excel, or email brief into traceable <em>Requirement Evidence</em> (exact page, paragraph, and quote).</li>
+    <li><strong>Requirement Change Impact</strong> diffs Manifest v1 against Manifest v2 in milliseconds and prints the exact list of files that must be re-exported, files that remain valid, and approvals that were just invalidated.</li>
+    <li><strong>Cross-Asset Consistency</strong> scans images, video keyframes, SRT/VTT captions, and HTML5 banners together — catching <code>$39.99</code> vs <code>$29.99</code>, <code>BFCM25</code> vs <code>BFCM40</code>, and FTC claims like <code>#1</code> before media spend is wasted.</li>
+    <li><strong>Zero-Upload Client Review Bundle</strong> exports a single offline HTML file with TikTok/Reels safe-zone red masks and SHA-256 signed approval receipts — replacing $200–$400/month cloud proofing seats for lightweight client sign-off.</li>
+  </ul>
+
+  <h2>Giving AI Creative Agents a Local Quality Gate (MCP Server)</h2>
+  <p>In 2026–2027, half the static ads and video cutdowns in a DTC sprint are generated or assembled by AI coding and media agents. Because BriefGate ships with a native zero-dependency <strong>Model Context Protocol (MCP) Server</strong> (<code>briefgate mcp</code>), Claude Code, Cursor, or custom creative pipelines can call <code>briefgate_run_qc</code> and <code>briefgate_remediate_assets</code> automatically — fixing CMYK exports and flagging promo mismatches before a human producer ever opens the folder.</p>
+
+  <pre># Run a full 5-layer check + Brief v1->v2 change impact in CI or locally
+briefgate impact --old campaign-v1.yaml --new campaign-v2.yaml --delivery ./bfcm-final
+briefgate review-bundle ./bfcm-final -m campaign-v2.yaml -o client-signoff.html</pre>
+
+  <p style="margin-top:32px;font-size:14px;color:var(--muted);">Explore More: <a href="./index.html#tools">Free Browser Safe-Zone &amp; Subtitle Tools</a> · <a href="./tiktok-reels-safe-zone-guide.html">2026 TikTok &amp; Reels Safe-Zone Guide</a> · <a href="./us-ctv-atsc-a85-delivery-spec.html">US CTV ATSC A/85 Checklist</a></p>
+</article>
+</body>
+</html>

@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BriefGate — The Creative Delivery Contract &amp; Verification Platform (Open Source)</title>
+<meta name="description" content="Turn client briefs into verifiable delivery contracts. Local-first 5-Layer Media QC, Cross-Asset Price &amp; Promo Consistency, Requirement Change Impact, Safe-Zone Overlays &amp; 6-Tool MCP Server." />
+<link rel="canonical" href="https://waterdolphinkiller.github.io/briefgate/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="BriefGate — Every Client Brief Deserves a Verifiable Contract" />
+<meta property="og:description" content="Open-source local-first creative delivery QA: 5-layer media QC, cross-asset price/promo checks, Brief v1→v2 change impact, zero-upload client sign-off &amp; native MCP Server." />
+<meta property="og:url" content="https://waterdolphinkiller.github.io/briefgate/" />
+<meta property="og:image" content="https://waterdolphinkiller.github.io/briefgate/social-preview.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="BriefGate — Open-Source Creative Delivery Contract &amp; QA Platform" />
+<meta name="twitter:description" content="Local-first ad spec validator, TikTok/Reels safe-zone checker, ATSC A/85 broadcast QC, and 6-tool MCP server for agencies &amp; AI creative pipelines." />
+<meta name="twitter:image" content="https://waterdolphinkiller.github.io/briefgate/social-preview.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "name": "BriefGate",
+      "url": "https://waterdolphinkiller.github.io/briefgate/",
+      "sameAs": ["https://github.com/waterdolphinkiller/briefgate"]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "BriefGate",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "macOS, Windows, Linux, Web",
+      "softwareVersion": "6.1.1", "dateModified": "2026-11-28",
+      "dateModified": "2026-11-28",
+      "license": "https://opensource.org/licenses/MIT",
+      "url": "https://waterdolphinkiller.github.io/briefgate/",
+      "codeRepository": "https://github.com/waterdolphinkiller/briefgate",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Open-source, 100% local-first Creative Delivery Contract & Verification Platform with 5-layer media QC, cross-asset price/promo consistency, requirement change impact analysis, zero-upload client review bundles, and a native 6-tool MCP server."
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does BriefGate upload unreleased ad creatives to the cloud?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. BriefGate is 100% local-first. Both the in-browser tools on this page and the local CLI/Studio process videos, images, subtitles, OCR, and SQLite evidence strictly on your own machine." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can AI coding agents like Claude Code or Cursor use BriefGate automatically?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Run `briefgate mcp` to launch the zero-dependency JSON-RPC 2.0 MCP Server exposing 6 tools for brief parsing, manifest validation, 5-layer QC, requirement change impact analysis, auto-remediation, and client review bundle export." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does BriefGate support US broadcast ATSC A/85 and FTC compliance checks?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. BriefGate ships with the US ATSC A/85 rule pack (-24 LKFS, -2.0 dBTP, strict 23.976/29.97 fps NTSC CFR), US date and dollar price consistency checks, and FTC banned-claim detection including #1 and 100% Guaranteed." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --subtle: #efeae0;
+    --ink: #111214;
+    --ink-soft: #3a3d45;
+    --muted: #666a75;
+    --hairline: #e2ddd3;
+    --hairline-strong: #cfc8ba;
+    --pine: #143d2e;
+    --pine-hover: #0e2e22;
+    --pine-tint: #e8f1ed;
+    --brass: #9a7438;
+    --brass-tint: #f6efe2;
+    --obsidian: #0e1014;
+    --obsidian-card: #151820;
+    --obsidian-line: #262b36;
+    --pass: #15803d; --pass-bg: #dcfce7;
+    --fail: #b91c1c; --fail-bg: #fee2e2;
+    --warn: #b45309; --warn-bg: #fef3c7;
+    --rev: #6d28d9; --rev-bg: #ede9fe;
+    --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Inter", "Segoe UI", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: 15px; line-height: 1.65;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-thumb { background: #cdc6b8; border-radius: 99px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  a { color: var(--pine); text-decoration: none; transition: opacity 0.2s var(--ease); }
+  a:hover { opacity: 0.78; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+
+  /* Subtle Architectural Top Bar */
+  header.topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(247, 245, 240, 0.88);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .topbar-inner {
+    height: 68px; display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 11px; color: var(--ink);
+    font-weight: 700; font-size: 16.5px; letter-spacing: -0.02em;
+  }
+  .brand-seal {
+    width: 28px; height: 28px; border-radius: 6px; background: var(--pine); color: #f7f5f0;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+  }
+  .nav-links { display: flex; align-items: center; gap: 26px; font-size: 13.5px; }
+  .nav-links a { color: var(--muted); font-weight: 500; }
+  .nav-links a:hover { color: var(--ink); opacity: 1; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 20px; border-radius: 8px; font-size: 13.5px; font-weight: 600;
+    border: 1px solid var(--pine); background: var(--pine); color: #fff;
+    cursor: pointer; transition: transform 0.22s var(--ease), background 0.2s var(--ease), box-shadow 0.22s var(--ease);
+  }
+  .btn:hover { background: var(--pine-hover); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(20, 61, 46, 0.16); opacity: 1; }
+  .btn:active { transform: translateY(0); }
+  .btn-outline { background: transparent; color: var(--ink); border-color: var(--hairline-strong); }
+  .btn-outline:hover { background: var(--surface); border-color: var(--ink); box-shadow: none; }
+  .btn-sm { padding: 7px 13px; font-size: 12.5px; border-radius: 7px; }
+
+  /* HERO — Editorial Luxury + Interactive Feature Stage */
+  .hero {
+    padding: 72px 0 68px;
+    display: grid; grid-template-columns: 1.06fr 1fr; gap: 52px; align-items: center;
+  }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--brass); margin-bottom: 18px;
+  }
+  .kicker-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pine); }
+  .hero h1 {
+    font-family: var(--serif); font-weight: 400; font-size: 52px; line-height: 1.09;
+    letter-spacing: -0.025em; margin: 0 0 20px; color: var(--ink);
+  }
+  .hero h1 em { font-style: italic; color: var(--pine); }
+  .hero-lead {
+    font-size: 16.5px; line-height: 1.68; color: var(--ink-soft); margin: 0 0 28px; max-width: 520px;
+  }
+  .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 36px; }
+  .hero-metrics {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+    padding-top: 22px; border-top: 1px solid var(--hairline);
+  }
+  .metric-val { font-family: var(--serif); font-size: 24px; color: var(--ink); line-height: 1.2; }
+  .metric-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  /* Interactive Obsidian Stage in Hero */
+  .stage {
+    background: var(--obsidian); color: #e6e8ee; border-radius: 16px;
+    border: 1px solid var(--obsidian-line); overflow: hidden;
+    box-shadow: 0 28px 64px rgba(17, 18, 20, 0.14), 0 4px 12px rgba(17, 18, 20, 0.06);
+  }
+  .stage-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 16px; border-bottom: 1px solid var(--obsidian-line);
+    background: rgba(255,255,255,0.02);
+  }
+  .stage-dots { display: flex; gap: 6px; }
+  .stage-dots i { width: 9px; height: 9px; border-radius: 50%; display: block; background: #303644; }
+  .stage-tabs { display: flex; gap: 4px; background: #191d27; padding: 3px; border-radius: 8px; }
+  .stage-tab {
+    border: 0; background: transparent; color: #8c95a6; font-family: var(--sans);
+    font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-radius: 6px;
+    cursor: pointer; transition: background 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .stage-tab:hover { color: #e6e8ee; }
+  .stage-tab.active { background: #262c3a; color: #ffffff; }
+
+  .stage-body { padding: 20px; min-height: 368px; position: relative; }
+  .stage-pane { display: none; animation: paneIn 0.34s var(--ease); }
+  .stage-pane.active { display: block; }
+  @keyframes paneIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .qc-line {
+    display: grid; grid-template-columns: 74px 1fr auto; gap: 12px; align-items: center;
+    padding: 9px 10px; border-radius: 7px; font-family: var(--mono); font-size: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .qc-line:last-child { border-bottom: 0; }
+  .tag { font-size: 10.5px; font-weight: 700; text-align: center; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.03em; }
+  .t-pass { background: rgba(21, 128, 61, 0.24); color: #86efac; }
+  .t-fail { background: rgba(185, 28, 28, 0.28); color: #fca5a5; }
+  .t-rev  { background: rgba(109, 40, 217, 0.28); color: #d8b4fe; }
+  .t-imp  { background: rgba(180, 83, 9, 0.28); color: #fde68a; }
+  .qc-meta { color: #7e8799; font-size: 11px; }
+
+  .impact-toggle {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #171b24; border: 1px solid #282e3b; border-radius: 9px; padding: 11px 14px; margin-bottom: 14px;
+    font-size: 12.5px;
+  }
+  .stage-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 11px 18px; border-top: 1px solid var(--obsidian-line);
+    font-family: var(--mono); font-size: 11px; color: #7e8799; background: rgba(0,0,0,0.2);
+  }
+
+  /* Architectural Section Rhythm */
+  section.editorial {
+    scroll-margin-top: 84px;
+    padding: 64px 0; border-top: 1px solid var(--hairline);
+  }
+  .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 30px; flex-wrap: wrap; }
+  .sec-num { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.09em; color: var(--brass); text-transform: uppercase; margin-bottom: 8px; }
+  section.editorial h2 {
+    font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1.18;
+    letter-spacing: -0.02em; margin: 0;
+  }
+  .sec-desc { color: var(--muted); font-size: 15px; max-width: 540px; margin: 0; }
+
+  /* Workbench Cards */
+  .wb-tabs { display: inline-flex; gap: 6px; padding: 4px; background: var(--subtle); border-radius: 10px; border: 1px solid var(--hairline); margin-bottom: 22px; flex-wrap: wrap; }
+  .wb-tab {
+    border: 0; background: transparent; padding: 9px 16px; border-radius: 7px;
+    font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
+    transition: background 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .wb-tab:hover { color: var(--ink); }
+  .wb-tab.active { background: var(--surface); color: var(--ink); box-shadow: 0 2px 6px rgba(17,18,20,0.06); }
+  .wb-pane { display: none; animation: paneIn 0.3s var(--ease); }
+  .wb-pane.active { display: block; }
+
+  .panel { background: var(--surface); border: 1px solid var(--hairline); border-radius: 14px; padding: 26px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .drop {
+    border: 1.5px dashed var(--hairline-strong); border-radius: 10px; padding: 26px 20px; text-align: center;
+    background: #fbfaf6; cursor: pointer; margin-bottom: 16px; transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+  }
+  .drop:hover { border-color: var(--pine); background: var(--pine-tint); }
+  canvas#sz-canvas { max-width: 100%; max-height: 390px; border-radius: 8px; display: block; margin: 0 auto; }
+  textarea, input[type="number"], select {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--hairline-strong); border-radius: 8px;
+    font-family: var(--mono); font-size: 12.5px; background: #fcfbf8; color: var(--ink);
+  }
+  textarea { min-height: 185px; resize: vertical; }
+  .pill-group { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 16px; }
+  .chk-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--hairline); border-radius: 999px; background: var(--bg); font-size: 12.5px; cursor: pointer; }
+  pre.code {
+    background: var(--obsidian); color: #e6e8ee; padding: 18px; border-radius: 10px;
+    overflow: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.6; margin: 0;
+  }
+
+  /* Editorial Story & Guides */
+  .story-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 40px; align-items: start; }
+  .prose p { margin: 0 0 16px; font-size: 15.5px; color: var(--ink-soft); }
+  .prose blockquote {
+    margin: 22px 0; padding: 16px 22px; background: var(--surface);
+    border-left: 3px solid var(--pine); border-radius: 0 10px 10px 0;
+    font-family: var(--serif); font-style: italic; font-size: 16.5px; color: var(--ink);
+  }
+  .guide-card {
+    display: block; padding: 18px 20px; background: var(--surface); border: 1px solid var(--hairline);
+    border-radius: 12px; margin-bottom: 12px; transition: transform 0.22s var(--ease), border-color 0.22s var(--ease);
+  }
+  .guide-card:hover { transform: translateY(-2px); border-color: var(--pine); opacity: 1; }
+  .guide-card strong { display: block; color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+  .guide-card span { font-size: 13px; color: var(--muted); }
+
+  /* Tables & FAQ */
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--hairline); border-radius: 12px; overflow: hidden; font-size: 13.5px; }
+  th, td { padding: 13px 16px; border-bottom: 1px solid var(--hairline); text-align: left; }
+  th { background: var(--subtle); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .b-pass { background: var(--pass-bg); color: var(--pass); }
+  .b-fail { background: var(--fail-bg); color: var(--fail); }
+  .b-warn { background: var(--warn-bg); color: var(--warn); }
+
+  .faq-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .faq-item { background: var(--surface); border: 1px solid var(--hairline); border-radius: 12px; padding: 22px; }
+  .faq-item h3 { margin: 0 0 8px; font-family: var(--serif); font-weight: 400; font-size: 18px; line-height: 1.3; }
+  .faq-item p { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+  /* Silky GPU Scroll Reveal */
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.65s var(--ease), transform 0.65s var(--ease); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  footer {
+    border-top: 1px solid var(--hairline); padding: 34px 0 54px;
+    font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+  }
+
+  @media (max-width: 920px) {
+    .hero, .split, .story-grid, .faq-grid { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 38px; }
+    .wrap { padding: 0 20px; }
+  }
+
+  
+  
+  /* === v6.0 DIRECTION B: ALABASTER GALLERY HAUTE COUTURE HERO === */
+  :root {
+    --serif-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --sans-clean: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono-fine: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --gallery-bg: #F3F0E9;
+    --gallery-ink: #121210;
+    --gallery-muted: #5A5750;
+    --gallery-gold: #A68646;
+    --gallery-pine: #154734;
+    --gallery-vermilion: #C83E2B;
+    --gallery-hairline: rgba(18, 18, 16, 0.11);
+  }
+  body { margin: 0; background: var(--gallery-bg); font-family: var(--sans-clean); }
+
+  header.topbar {
+    position: fixed !important; top: 0; left: 0; right: 0; z-index: 80;
+    background: rgba(243, 240, 233, 0.72) !important;
+    backdrop-filter: blur(20px) saturate(130%); -webkit-backdrop-filter: blur(20px) saturate(130%);
+    border-bottom: 1px solid var(--gallery-hairline) !important;
+    transition: background .35s ease;
+  }
+  header.topbar .brand {
+    color: var(--gallery-ink) !important; font-family: var(--serif-display);
+    font-size: 20px; font-weight: 500; letter-spacing: 0.02em;
+  }
+  header.topbar .brand-seal {
+    background: var(--gallery-ink) !important; color: var(--gallery-bg) !important;
+    border: none !important; font-family: var(--mono-fine); font-size: 10px;
+  }
+  header.topbar .nav-links a {
+    color: var(--gallery-muted) !important; font-size: 12px; letter-spacing: 0.04em; font-weight: 400;
+  }
+  header.topbar .nav-links a:hover { color: var(--gallery-ink) !important; }
+  header.topbar .btn-outline {
+    color: var(--gallery-ink) !important; border-color: rgba(18, 18, 16, 0.22) !important;
+    background: transparent !important; border-radius: 999px; font-size: 11.5px;
+  }
+  header.topbar .btn-sm:not(.btn-outline) {
+    background: var(--gallery-ink) !important; color: var(--gallery-bg) !important;
+    border-color: var(--gallery-ink) !important; border-radius: 999px; font-size: 11.5px;
+  }
+
+  .hero-3d-shell {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 560px;
+    max-height: 1040px;
+    background: radial-gradient(ellipse 85% 75% at 52% 46%, #FAF8F3 0%, #F3F0E9 56%, #E8E3D7 100%);
+    overflow: hidden;
+    color: var(--gallery-ink);
+    border-bottom: 1px solid var(--gallery-hairline);
+  }
+  #hero-webgl-canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    cursor: grab; z-index: 1;
+  }
+  #hero-webgl-canvas:active { cursor: grabbing; }
+
+  /* Subtle editorial registration grid lines (whisper-thin 1px) */
+  .hero-frame-lines {
+    position: absolute; inset: 74px 28px 24px; z-index: 2; pointer-events: none;
+    border-top: 1px solid rgba(18, 18, 16, 0.07);
+    border-bottom: 1px solid rgba(18, 18, 16, 0.07);
+  }
+
+  /* Four-Corner Haute Couture Editorial HUD — 85% open canvas for the 3D crystal */
+  .hero-hud-layer {
+    box-sizing: border-box; position: relative; z-index: 3; height: 100%;
+    max-width: 1380px; margin: 0 auto; padding: 84px 32px 28px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .hud-top-row {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 20px;
+  }
+  .hud-corner-left { pointer-events: auto; max-width: 340px; }
+  .hud-index {
+    font-family: var(--mono-fine); font-size: 10px; letter-spacing: 0.20em; text-transform: uppercase;
+    color: var(--gallery-muted); display: inline-flex; align-items: center; gap: 8px; margin-bottom: 8px;
+  }
+  .hud-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gallery-pine); }
+  .hud-subcopy {
+    font-size: 12.5px; line-height: 1.55; color: var(--gallery-muted); margin: 0; font-weight: 400;
+  }
+
+  .hud-corner-right {
+    pointer-events: auto; text-align: right;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+  }
+  .hud-live-status {
+    font-family: var(--mono-fine); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--gallery-ink); display: inline-flex; align-items: center; gap: 10px;
+  }
+  .hud-badge {
+    padding: 3px 9px; border-radius: 999px; font-size: 9.5px; font-weight: 500;
+    border: 1px solid rgba(21, 71, 52, 0.28); color: var(--gallery-pine); background: rgba(21, 71, 52, 0.06);
+  }
+  .hud-badge.fail { border-color: rgba(200, 62, 43, 0.35); color: var(--gallery-vermilion); background: rgba(200, 62, 43, 0.06); }
+  .hud-telemetry-line {
+    font-family: var(--mono-fine); font-size: 10.5px; color: var(--gallery-muted);
+    display: flex; gap: 14px; font-variant-numeric: tabular-nums;
+  }
+  .hud-telemetry-line b { color: var(--gallery-ink); font-weight: 500; }
+  .hud-telemetry-line b.pine { color: var(--gallery-pine); }
+  .hud-telemetry-line b.verm { color: var(--gallery-vermilion); }
+  .hud-telemetry-line b.gold { color: var(--gallery-gold); }
+
+  .hud-sz-bar { display: none; gap: 6px; margin-top: 4px; }
+  .hud-sz-bar.visible { display: flex; }
+  .sz-chip {
+    font-family: var(--mono-fine); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(18, 18, 16, 0.18);
+    background: rgba(255,255,255,0.55); color: var(--gallery-ink); cursor: pointer;
+    transition: all .2s ease;
+  }
+  .sz-chip.active, .sz-chip:hover { background: var(--gallery-ink); color: var(--gallery-bg); border-color: var(--gallery-ink); }
+
+  /* Screen-reader & SEO H1 (visually rendered in 4K WebGL behind the refracting crystal, also accessible in DOM) */
+  .sr-editorial-h1 {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+
+  /* Bottom Single-Row Haute Couture Dock — Guaranteed Zero Wrap & Zero Clip */
+  .hud-bottom-row {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+  }
+  .hud-cta-group {
+    pointer-events: auto; display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+  }
+  .btn-couture-dark {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 10px 18px; border-radius: 999px; font-size: 12px; font-weight: 500; letter-spacing: 0.02em;
+    background: var(--gallery-ink); color: var(--gallery-bg); border: 1px solid var(--gallery-ink);
+    text-decoration: none; cursor: pointer; white-space: nowrap;
+    transition: transform .22s ease, background .22s ease;
+  }
+  .btn-couture-dark:hover { transform: translateY(-1px); background: #262522; }
+  .btn-couture-line {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 10px 16px; border-radius: 999px; font-size: 12px; font-weight: 500;
+    background: rgba(243, 240, 233, 0.65); color: var(--gallery-ink);
+    border: 1px solid rgba(18, 18, 16, 0.22); backdrop-filter: blur(12px);
+    text-decoration: none; cursor: pointer; white-space: nowrap;
+    transition: background .22s ease, border-color .22s ease;
+  }
+  .btn-couture-line:hover { background: rgba(255, 255, 255, 0.9); border-color: var(--gallery-ink); }
+
+  .hud-mode-capsule {
+    pointer-events: auto;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 4px; border-radius: 999px;
+    background: rgba(250, 248, 243, 0.78);
+    backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%);
+    border: 1px solid rgba(18, 18, 16, 0.12);
+    box-shadow: 0 12px 34px rgba(18, 18, 16, 0.07);
+    max-width: 100%; overflow-x: auto; scrollbar-width: none;
+  }
+  .hud-mode-capsule::-webkit-scrollbar { display: none; }
+  .mode-pill {
+    font-family: var(--mono-fine); font-size: 10.5px; font-weight: 400; letter-spacing: 0.03em;
+    padding: 8px 12px; border-radius: 999px; border: 1px solid transparent;
+    background: transparent; color: var(--gallery-muted);
+    cursor: pointer; white-space: nowrap; transition: all .24s cubic-bezier(.22,1,.36,1);
+  }
+  .mode-pill:hover { color: var(--gallery-ink); background: rgba(18, 18, 16, 0.04); }
+  .mode-pill.active {
+    background: var(--gallery-ink); color: var(--gallery-bg); font-weight: 500;
+    box-shadow: 0 4px 14px rgba(18, 18, 16, 0.16);
+  }
+  .mode-pill.inject {
+    color: var(--gallery-vermilion); border-color: rgba(200, 62, 43, 0.25);
+    background: rgba(200, 62, 43, 0.05); margin-left: 2px;
+  }
+  .mode-pill.inject:hover { background: var(--gallery-vermilion); color: #fff; border-color: var(--gallery-vermilion); }
+
+  @media (max-width: 860px) {
+    .hud-top-row { flex-direction: column; }
+    .hud-corner-right { align-items: flex-start; text-align: left; }
+    .hud-bottom-row { flex-direction: column; align-items: stretch; gap: 10px; }
+    .hud-cta-group { justify-content: flex-start; }
+  }
+
+
+  /* === v6.1 HAUTE COUTURE WORKBENCH & EDITORIAL COHESION === */
+  .editorial h2 {
+    font-family: var(--serif-display) !important; font-weight: 400 !important;
+    font-size: clamp(32px, 3.4vw, 44px) !important; letter-spacing: -0.02em; color: var(--gallery-ink);
+  }
+  .sec-num {
+    font-family: var(--mono-fine) !important; font-size: 10px !important;
+    letter-spacing: 0.20em !important; color: var(--gallery-gold) !important;
+  }
+  .wb-tabs {
+    display: flex !important; gap: 28px !important; padding: 0 !important;
+    background: transparent !important; border: none !important; border-radius: 0 !important;
+    border-bottom: 1px solid rgba(18, 18, 16, 0.12) !important;
+    margin-bottom: 24px !important; width: 100% !important;
+  }
+  .wb-tab {
+    font-family: var(--mono-fine) !important; font-size: 11px !important;
+    letter-spacing: 0.10em; text-transform: uppercase;
+    padding: 12px 2px 14px !important; border: none !important; border-radius: 0 !important;
+    background: transparent !important; color: var(--gallery-muted) !important;
+    position: relative; box-shadow: none !important; transition: color .25s ease;
+  }
+  .wb-tab:hover { color: var(--gallery-ink) !important; }
+  .wb-tab.active { color: var(--gallery-ink) !important; font-weight: 500 !important; }
+  .wb-tab.active::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+    height: 2px; background: var(--gallery-ink);
+  }
+
+  .wb-pane.panel {
+    background: #FAF8F3 !important;
+    border: 1px solid rgba(18, 18, 16, 0.10) !important;
+    border-radius: 20px !important; padding: 28px !important;
+    box-shadow: 0 24px 60px rgba(18, 18, 16, 0.045) !important;
+  }
+  .wb-split-studio {
+    display: grid; grid-template-columns: minmax(290px, 1fr) minmax(320px, 1.05fr);
+    gap: 28px; align-items: stretch;
+  }
+  .wb-drop-couture {
+    border: 1px dashed rgba(18, 18, 16, 0.22); border-radius: 14px;
+    padding: 22px 20px; text-align: center; cursor: pointer;
+    background: rgba(243, 240, 233, 0.55);
+    transition: border-color .22s ease, background .22s ease, transform .22s ease;
+    margin-bottom: 20px;
+  }
+  .wb-drop-couture:hover {
+    border-color: var(--gallery-ink); background: #FFFFFF; transform: translateY(-1px);
+  }
+  .wb-drop-plus {
+    width: 34px; height: 34px; margin: 0 auto 10px; border-radius: 999px;
+    border: 1px solid rgba(18, 18, 16, 0.16); background: #FFFFFF;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 300; color: var(--gallery-ink);
+  }
+  .wb-drop-title { font-size: 13.5px; font-weight: 500; color: var(--gallery-ink); margin-bottom: 3px; }
+  .wb-drop-sub { font-family: var(--mono-fine); font-size: 10.5px; color: var(--gallery-muted); letter-spacing: 0.03em; }
+
+  .wb-preset-label {
+    font-family: var(--mono-fine); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--gallery-muted); display: block; margin-bottom: 10px;
+  }
+  .wb-preset-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 22px;
+  }
+  .wb-preset-card {
+    text-align: left; padding: 12px 13px; border-radius: 12px;
+    border: 1px solid rgba(18, 18, 16, 0.11); background: #FFFFFF;
+    cursor: pointer; transition: all .22s ease;
+  }
+  .wb-preset-card:hover { border-color: rgba(18, 18, 16, 0.35); transform: translateY(-1px); }
+  .wb-preset-card.active {
+    background: var(--gallery-ink); border-color: var(--gallery-ink); color: var(--gallery-bg);
+    box-shadow: 0 10px 24px rgba(18, 18, 16, 0.14);
+  }
+  .wb-preset-name { font-size: 12.5px; font-weight: 500; display: block; margin-bottom: 3px; }
+  .wb-preset-spec { font-family: var(--mono-fine); font-size: 10px; opacity: 0.65; display: block; }
+
+  .wb-canvas-stage {
+    background:
+      radial-gradient(circle at 50% 42%, #F3F0E9 0%, #E5DFD2 100%);
+    border: 1px solid rgba(18, 18, 16, 0.08);
+    border-radius: 16px; padding: 26px 22px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; min-height: 460px;
+  }
+  .wb-canvas-stage::before {
+    content: "OPTICAL PREVIEW · 0 BYTES UPLOADED";
+    position: absolute; top: 14px; left: 18px;
+    font-family: var(--mono-fine); font-size: 9px; letter-spacing: 0.16em;
+    color: rgba(18, 18, 16, 0.42);
+  }
+  #sz-canvas {
+    max-width: 100%; max-height: 430px; width: auto; height: auto;
+    border-radius: 14px;
+    box-shadow: 0 24px 54px rgba(18, 18, 16, 0.18), 0 2px 6px rgba(18, 18, 16, 0.08);
+    display: block;
+  }
+  .wb-stage-legend {
+    display: flex; gap: 16px; margin-top: 14px;
+    font-family: var(--mono-fine); font-size: 10px; color: var(--gallery-muted);
+  }
+  .wb-dot-leg { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+
+  @media (max-width: 860px) {
+    .wb-split-studio { grid-template-columns: 1fr; }
+    .wb-tabs { gap: 16px !important; overflow-x: auto; }
+  }
+
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#"><span class="brand-seal">BG</span> BriefGate</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#workbench" data-i18n="nav_wb">Live Workbench</a>
+      <a href="#story" data-i18n="nav_story">Story &amp; Guides</a>
+      <a href="#mcp" data-i18n="nav_mcp">MCP Gate</a>
+      <a href="#benchmarks" data-i18n="nav_bench">Benchmarks</a>
+      <button class="btn btn-outline btn-sm" id="site-lang-btn" onclick="toggleSiteLang()">中文</button>
+      <a class="btn btn-sm" href="https://github.com/waterdolphinkiller/briefgate" target="_blank" rel="noopener">GitHub ★</a>
+    </nav>
+  </div>
+</header>
+
+<!-- DIRECTION B: ALABASTER GALLERY — LIQUID OPTICAL CRYSTAL & 20,000-PARTICLE STREAM -->
+<section class="hero-3d-shell" id="hero-3d" aria-label="BriefGate Interactive 3D Liquid Crystal Verification Gallery">
+  <canvas id="hero-webgl-canvas"></canvas>
+  <div class="hero-frame-lines" aria-hidden="true"></div>
+
+  <!-- Accessible & SEO H1 synced with the 4K WebGL refracted serif typography -->
+  <h1 class="sr-editorial-h1" data-i18n="hero_h1">Every Client Brief Deserves a Verifiable Contract.</h1>
+
+  <div class="hero-hud-layer">
+    <!-- TOP CORNERS: Minimal Swiss Editorial Annotations -->
+    <div class="hud-top-row">
+      <div class="hud-corner-left">
+        <div class="hud-index"><span class="hud-dot"></span><span data-i18n="kicker">№ 01 · OPEN SOURCE · LOCAL-FIRST CONTRACT</span></div>
+        <p class="hud-subcopy" data-i18n="hero_p">
+          Verify every campaign folder against the client brief locally in 18 ms — catching CMYK drift, NTSC frame errors, and FTC claims with zero cloud uploads.
+        </p>
+      </div>
+
+      <div class="hud-corner-right" aria-live="polite">
+        <div class="hud-live-status">
+          <span id="insp-title">OPTICAL GATE · L1–L5</span>
+          <span class="hud-badge" id="insp-badge">VERIFIED</span>
+        </div>
+        <div class="hud-telemetry-line">
+          <span>SCANNED <b id="tel-scanned">50</b></span>
+          <span>PASS <b class="pine" id="tel-pass">34</b></span>
+          <span>CAUGHT <b class="verm" id="tel-fail">16</b></span>
+          <span>CACHE <b class="gold" id="tel-time">18 ms</b></span>
+          <span>CLOUD <b>0 B</b></span>
+        </div>
+        <div class="hud-sz-bar" id="insp-sz-pills">
+          <button class="sz-chip active" onclick="window.BG3D && BG3D.setSafePreset('tiktok', this)">TikTok 9:16</button>
+          <button class="sz-chip" onclick="window.BG3D && BG3D.setSafePreset('reels', this)">IG Reels</button>
+          <button class="sz-chip" onclick="window.BG3D && BG3D.setSafePreset('ctv', this)">US CTV 16:9</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM CORNERS: Clean CTAs + Single-Row Floating Mode Capsule -->
+    <div class="hud-bottom-row">
+      <div class="hud-cta-group">
+        <a class="btn-couture-dark" href="#workbench" data-i18n="cta_wb">Live Workbench ↓</a>
+        <a class="btn-couture-line" href="#mcp" data-i18n="cta_mcp">MCP Gate</a>
+      </div>
+
+      <div class="hud-mode-capsule" role="tablist" aria-label="Optical Crystal Modes">
+        <button class="mode-pill active" data-mode="gate" onclick="window.BG3D && BG3D.setMode('gate', this)">01 · Optical Gate</button>
+        <button class="mode-pill" data-mode="diff" onclick="window.BG3D && BG3D.setMode('diff', this)">02 · v1 → v2 Diff</button>
+        <button class="mode-pill" data-mode="safezone" onclick="window.BG3D && BG3D.setMode('safezone', this)">03 · Safe-Zone</button>
+        <button class="mode-pill" data-mode="autofix" onclick="window.BG3D && BG3D.setMode('autofix', this)">04 · Auto-Fix &amp; Seal</button>
+        <button class="mode-pill inject" id="btn-inject-bad" onclick="window.BG3D && BG3D.injectRogue()">⚡ Inject Rogue</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+
+
+  <!-- 01. ZERO-INSTALL LIVE WORKBENCH -->
+  <section id="workbench" class="editorial reveal">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">01 — Live Browser Workbench</div>
+        <h2 data-i18n="wb_h2">Verify Specs Right Here. Nothing Leaves Your Browser.</h2>
+      </div>
+      <p class="sec-desc" data-i18n="wb_p">Try three core BriefGate utilities instantly — Safe-Zone overlays, SRT/WebVTT &amp; FTC compliance, and US Campaign Matrix YAML generation.</p>
+    </div>
+
+        <div class="wb-tabs" role="tablist">
+      <button class="wb-tab active" data-tab="sz" onclick="switchTool('sz', this)">01 · Safe-Zone Studio</button>
+      <button class="wb-tab" data-tab="sub" onclick="switchTool('sub', this)">02 · SRT / WebVTT &amp; FTC QA</button>
+      <button class="wb-tab" data-tab="mat" onclick="switchTool('mat', this)">03 · US Campaign Matrix</button>
+    </div>
+
+    <div id="pane-sz" class="wb-pane active panel">
+      <div class="wb-split-studio">
+        <div style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div class="wb-drop-couture" onclick="document.getElementById('sz-file').click()">
+              <div class="wb-drop-plus">+</div>
+              <div class="wb-drop-title">Drop Ad Frame or Static Creative (PNG / JPG)</div>
+              <div class="wb-drop-sub">Rendered locally on HiDPI HTML5 Canvas · Zero cloud upload</div>
+              <input type="file" id="sz-file" accept="image/*" style="display:none" />
+            </div>
+
+            <span class="wb-preset-label">Placement Safe-Zone Preset</span>
+            <input type="hidden" id="sz-platform" value="tiktok" />
+            <div class="wb-preset-grid" id="sz-preset-grid">
+              <button type="button" class="wb-preset-card active" onclick="selectSzPreset('tiktok', this)">
+                <span class="wb-preset-name">TikTok In-Feed · 9:16</span>
+                <span class="wb-preset-spec">Top 12% · Bot 25% · Right 15%</span>
+              </button>
+              <button type="button" class="wb-preset-card" onclick="selectSzPreset('reels', this)">
+                <span class="wb-preset-name">Instagram Reels · 9:16</span>
+                <span class="wb-preset-spec">Top 14% · Bot 35% · Sides 6%</span>
+              </button>
+              <button type="button" class="wb-preset-card" onclick="selectSzPreset('yt', this)">
+                <span class="wb-preset-name">YouTube Shorts · 9:16</span>
+                <span class="wb-preset-spec">Top 10% · Bot 15% · Right 8%</span>
+              </button>
+              <button type="button" class="wb-preset-card" onclick="selectSzPreset('ctv', this)">
+                <span class="wb-preset-name">US CTV Broadcast · 16:9</span>
+                <span class="wb-preset-spec">SMPTE 90% · 5% All Sides</span>
+              </button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid rgba(18,18,16,0.08);">
+            <button class="btn-couture-dark" onclick="downloadSafeZone()">Download Annotated PNG</button>
+            <button class="btn-couture-line" onclick="loadSampleSafeZone()">Reset Editorial Sample</button>
+          </div>
+        </div>
+
+        <div class="wb-canvas-stage">
+          <canvas id="sz-canvas" width="720" height="1280"></canvas>
+          <div class="wb-stage-legend">
+            <span><i class="wb-dot-leg" style="background:#C83E2B;"></i>UI Obstruction Zone</span>
+            <span><i class="wb-dot-leg" style="background:#154734;"></i>Verified Safe Area</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="pane-sub" class="wb-pane panel">
+      <div class="split">
+        <div>
+          <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px;">Paste SRT or WebVTT Captions</label>
+          <textarea id="sub-input">WEBVTT
+
+00:00.500 --> 00:04.500
+Rated #1 Black Friday Deal — $29.99 with code BFCM40!
+
+00:04.000 --> 00:18.000
+This overlapping cue exceeds a 15-second cutdown and has too many characters on one single line.</textarea>
+          <div style="display:flex;gap:10px;align-items:center;margin-top:12px;">
+            <label style="font-size:12.5px;color:var(--muted);white-space:nowrap;">Spot Duration (s):</label>
+            <input type="number" id="sub-dur" value="15" style="width:90px;" />
+            <button class="btn btn-sm" onclick="runSubtitleQA()">Run Subtitle &amp; FTC QA</button>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 12px;font-family:var(--serif);font-weight:400;font-size:20px;">Instant QA Findings</h3>
+          <div id="sub-results" style="display:flex;flex-direction:column;gap:9px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="pane-mat" class="wb-pane panel">
+      <div class="split">
+        <div>
+          <label style="font-size:12px;font-weight:600;color:var(--muted);">Select US Placements</label>
+          <div class="pill-group" id="mat-platforms">
+            <label class="chk-pill"><input type="checkbox" value="tiktok-9x16|video|TikTok|9:16|tiktok/in-feed" checked /> TikTok 9:16</label>
+            <label class="chk-pill"><input type="checkbox" value="meta-reels-9x16|video|Meta|9:16|meta/instagram-reels" checked /> Meta Reels 9:16</label>
+            <label class="chk-pill"><input type="checkbox" value="meta-feed-4x5|image|Meta|4:5|" checked /> Meta Feed 4:5</label>
+            <label class="chk-pill"><input type="checkbox" value="google-pmax-1x1|image|Google Ads|1:1|google-ads/pmax" checked /> Google PMax 1:1</label>
+            <label class="chk-pill"><input type="checkbox" value="us-ctv-30s|video|CTV|16:9|broadcast/atsc-a85-us" /> US CTV 30s (ATSC A/85)</label>
+          </div>
+          <label style="font-size:12px;font-weight:600;color:var(--muted);">Creative Concepts</label>
+          <input type="number" id="mat-concepts" value="2" min="1" max="10" style="width:120px;margin:6px 0 16px;display:block;" onchange="buildMatrixYaml()" />
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-sm" onclick="buildMatrixYaml()">Generate CDM v1.0 YAML</button>
+            <button class="btn btn-outline btn-sm" onclick="downloadMatrixYaml()">Download campaign.yaml</button>
+          </div>
+          <p id="mat-summary" style="font-size:13px;color:var(--muted);margin-top:12px;"></p>
+        </div>
+        <div><pre class="code" id="mat-yaml" style="max-height:310px;"></pre></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02. EDITORIAL STORY & US TOPIC CLUSTER -->
+  <section id="story" class="editorial reveal">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">02 — Why BriefGate Exists</div>
+        <h2>The 11:40 PM Black Friday Problem.</h2>
+      </div>
+    </div>
+    <div class="story-grid">
+      <article class="prose">
+        <p>It is 11:40 PM on the Wednesday before Black Friday in New York. Your agency has cut 48 variants across TikTok, Instagram Reels, Meta Feed (4:5), Google Performance Max, and a 300×250 HTML5 banner. Every single video passed basic codec specs. The client even clicked "Approved" in a cloud proofing tool two days ago.</p>
+        <blockquote>"Quick change — legal wants all 9:16 cuts trimmed from 15s to 12s, and we're dropping the kit from $39.99 to $29.99 with code BFCM40. Please confirm every file is updated."</blockquote>
+        <p>That one email breaks every traditional QA workflow. Single-file spec checkers don't know what the client brief asked for. Cloud proofing platforms don't know which 14 of your 48 local files were invalidated by a 15s→12s change. BriefGate was built to close that exact gap: turning client briefs into machine-verifiable contracts that run 100% locally and export tamper-evident client sign-off bundles.</p>
+      </article>
+      <div>
+        <a class="guide-card" href="./tiktok-reels-safe-zone-guide.html">
+          <strong>2026 TikTok &amp; Instagram Reels Safe-Zone Guide →</strong>
+          <span>Exact 1080×1920 pixel margins (Top 12–14%, Bottom 25–35%, Right 15%) to keep CTAs and promo codes visible.</span>
+        </a>
+        <a class="guide-card" href="./us-ctv-atsc-a85-delivery-spec.html">
+          <strong>US Broadcast &amp; CTV ATSC A/85 Delivery Spec →</strong>
+          <span>-24 LKFS loudness, -2.0 dBTP true peak, strict 23.976/29.97 fps NTSC CFR &amp; FTC regulated claims checklist.</span>
+        </a>
+        <a class="guide-card" href="./agency-creative-qa-workflow.html">
+          <strong>Agency Delivery QA &amp; AI Agent MCP Workflow →</strong>
+          <span>Full operational walkthrough: Brief v1→v2 Change Impact, Cross-Asset QC, and zero-upload client sign-off.</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03. MCP SERVER & LOCAL INSTALL -->
+  <section id="mcp" class="editorial reveal">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">03 — Local Studio &amp; Native MCP Gate</div>
+        <h2>Built for Producers &amp; Autonomous AI Agents.</h2>
+      </div>
+      <p class="sec-desc">Run the drag-and-drop 6-screen Local Studio for your team, or wire <code>briefgate mcp</code> into Claude Code and Cursor as an automated quality gate.</p>
+    </div>
+    <div class="split">
+      <div class="panel">
+        <h3 style="margin:0 0 12px;font-family:var(--serif);font-weight:400;font-size:20px;">Install CLI &amp; Local Studio</h3>
+        <pre class="code">git clone https://github.com/waterdolphinkiller/briefgate.git
+cd briefgate
+pip install -e ".[ocr]"
+
+# Launch 6-screen drag-and-drop Studio (EN + 中文)
+briefgate serve --port 8420</pre>
+      </div>
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="margin:0;font-family:var(--serif);font-weight:400;font-size:20px;">Claude Code / Cursor MCP</h3>
+          <button class="btn btn-outline btn-sm" id="copy-mcp-btn" onclick="copyMcp()">Copy JSON</button>
+        </div>
+        <pre class="code" id="mcp-json">{
+  "mcpServers": {
+    "briefgate": {
+      "command": "briefgate",
+      "args": ["mcp"]
+    }
+  }
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04. VERIFIED BENCHMARKS & LANDSCAPE -->
+  <section id="benchmarks" class="editorial reveal">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">04 — Measured Performance &amp; Landscape</div>
+        <h2>Single-Pass Speed. Honest Positioning.</h2>
+      </div>
+      <p class="sec-desc">Measured on 50 mixed campaign assets (16 unique 10s H.264/AAC videos, 30 1080p PNGs, 4 SRTs on 2 vCPUs) with zero regression.</p>
+    </div>
+    <div class="split">
+      <table>
+        <thead><tr><th>Engine Mode</th><th>Wall Time</th><th>Speedup</th><th>FAIL Parity</th></tr></thead>
+        <tbody>
+          <tr><td>v1.0 Serial Baseline (4-pass FFmpeg)</td><td><code>28.78 s</code></td><td><code>1.0×</code></td><td><span class="badge b-pass">16 / 16</span></td></tr>
+          <tr><td><strong>v2.0+ Cold Run</strong> (Single-Pass + Pool)</td><td><code>9.86 s</code></td><td><strong>2.92×</strong></td><td><span class="badge b-pass">16 / 16</span></td></tr>
+          <tr><td><strong>v2.0+ Warm Incremental</strong> (SQLite WAL)</td><td><code>0.018 s</code></td><td><strong>1,586×</strong></td><td><span class="badge b-pass">16 / 16</span></td></tr>
+        </tbody>
+      </table>
+      <table>
+        <thead><tr><th>Capability</th><th>BriefGate</th><th>Spec Checkers</th><th>Cloud Proofing</th></tr></thead>
+        <tbody>
+          <tr><td>Brief → Executable Contract</td><td><span class="badge b-pass">Yes</span></td><td>No</td><td>No</td></tr>
+          <tr><td>Brief v1→v2 Change Impact</td><td><span class="badge b-pass">Yes</span></td><td>No</td><td>No</td></tr>
+          <tr><td>Zero-Upload Client Sign-Off</td><td><span class="badge b-pass">Yes</span></td><td>No</td><td>Paid Cloud ($)</td></tr>
+          <tr><td>Native 6-Tool MCP Server</td><td><span class="badge b-pass">Yes</span></td><td>No</td><td>No</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 05. VISIBLE FAQ (1:1 Parity with FAQPage JSON-LD per Google May 2026 Policy) -->
+  <section id="faq" class="editorial reveal">
+    <div class="sec-head">
+      <div>
+        <div class="sec-num">05 — Common Questions</div>
+        <h2>Straight Answers for Agencies &amp; Engineers.</h2>
+      </div>
+    </div>
+    <div class="faq-grid">
+      <div class="faq-item">
+        <h3>Does BriefGate upload unreleased ad creatives to the cloud?</h3>
+        <p>No. BriefGate is 100% local-first. Both the in-browser tools on this page and the local CLI/Studio process videos, images, subtitles, OCR, and SQLite evidence strictly on your own machine.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Can AI coding agents like Claude Code or Cursor use BriefGate automatically?</h3>
+        <p>Yes. Run <code>briefgate mcp</code> to launch the zero-dependency JSON-RPC 2.0 MCP Server exposing 6 tools for brief parsing, manifest validation, 5-layer QC, requirement change impact analysis, auto-remediation, and client review bundle export.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Does BriefGate support US broadcast ATSC A/85 and FTC compliance checks?</h3>
+        <p>Yes. BriefGate ships with the US ATSC A/85 rule pack (-24 LKFS, -2.0 dBTP, strict 23.976/29.97 fps NTSC CFR), US date and dollar price consistency checks, and FTC banned-claim detection including #1 and 100% Guaranteed.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div><strong>BriefGate v4.2.0</strong> · Open Source under MIT License · 100% Local-First</div>
+    <div>
+      <a href="https://github.com/waterdolphinkiller/briefgate" target="_blank" rel="noopener">GitHub</a> ·
+      <a href="./llms.txt">llms.txt</a> ·
+      <a href="./llms-full.txt">llms-full.txt</a> ·
+      <a href="./sitemap.xml">sitemap.xml</a>
+    </div>
+  </footer>
+</main>
+
+<script>
+
+
+// --- Workbench Tabs ---
+function switchTool(id, btn) {
+  document.querySelectorAll('.wb-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.wb-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('pane-' + id).classList.add('active');
+}
+
+// --- Tool 1: Safe-Zone Canvas (HiDPI Haute Couture Studio) ---
+const SZ_SPECS = {
+  tiktok: { label: 'TikTok In-Feed 9:16', top: 0.12, bot: 0.25, left: 0.05, right: 0.15, aspect: '9:16' },
+  reels:  { label: 'Instagram Reels 9:16', top: 0.14, bot: 0.35, left: 0.06, right: 0.06, aspect: '9:16' },
+  yt:     { label: 'YouTube Shorts 9:16', top: 0.10, bot: 0.15, left: 0.05, right: 0.08, aspect: '9:16' },
+  ctv:    { label: 'US CTV SMPTE 90% 16:9', top: 0.05, bot: 0.05, left: 0.05, right: 0.05, aspect: '16:9' }
+};
+let loadedImg = null;
+function selectSzPreset(key, btn) {
+  document.getElementById('sz-platform').value = key;
+  document.querySelectorAll('#sz-preset-grid .wb-preset-card').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  drawSafeZone();
+}
+function drawSafeZone() {
+  const c = document.getElementById('sz-canvas');
+  const ctx = c.getContext('2d');
+  const key = document.getElementById('sz-platform').value || 'tiktok';
+  const spec = SZ_SPECS[key] || SZ_SPECS.tiktok;
+
+  if (loadedImg) {
+    const scale = Math.min(960 / loadedImg.width, 1280 / loadedImg.height, 1);
+    c.width = Math.round(loadedImg.width * scale);
+    c.height = Math.round(loadedImg.height * scale);
+    ctx.drawImage(loadedImg, 0, 0, c.width, c.height);
+  } else if (spec.aspect === '16:9') {
+    c.width = 960; c.height = 540;
+    const g = ctx.createLinearGradient(0, 0, c.width, c.height);
+    g.addColorStop(0, '#1B1D1F'); g.addColorStop(0.55, '#27241F'); g.addColorStop(1, '#121315');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
+    // Editorial sunlit halo
+    const glow = ctx.createRadialGradient(480, 260, 20, 480, 270, 340);
+    glow.addColorStop(0, 'rgba(223,207,175,0.22)'); glow.addColorStop(1, 'rgba(223,207,175,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(223,207,175,0.75)'; ctx.font = '500 16px "JetBrains Mono", monospace';
+    ctx.fillText('AUTUMN ARCHIVE  ·  ATSC A/85 COMPLIANT', 480, 195);
+    ctx.fillStyle = '#F5F3EE'; ctx.font = 'italic 300 66px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('Quiet Luxury. $29.99', 480, 278);
+    ctx.fillStyle = '#DFCFAF'; ctx.font = '500 18px "JetBrains Mono", monospace';
+    ctx.fillText('USE CODE: BFCM40  ·  29.97 FPS CFR', 480, 340);
+  } else {
+    c.width = 720; c.height = 1280;
+    const g = ctx.createLinearGradient(0, 0, 720, 1280);
+    g.addColorStop(0, '#1A1C1E'); g.addColorStop(0.52, '#25231E'); g.addColorStop(1, '#111214');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 720, 1280);
+    const glow = ctx.createRadialGradient(340, 560, 30, 340, 580, 420);
+    glow.addColorStop(0, 'rgba(223,207,175,0.24)'); glow.addColorStop(1, 'rgba(223,207,175,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, 720, 1280);
+
+    // Subtle editorial vertical lines
+    ctx.strokeStyle = 'rgba(245,243,238,0.07)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(360, 180); ctx.lineTo(360, 940); ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(223,207,175,0.82)'; ctx.font = '500 18px "JetBrains Mono", monospace';
+    ctx.fillText('AUTUMN ARCHIVE  ·  EDITION 01', 330, 470);
+    ctx.fillStyle = '#F5F3EE'; ctx.font = 'italic 300 76px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('Black Friday', 330, 565);
+    ctx.font = '300 62px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('$29.99', 330, 648);
+    // Clean champagne pill CTA
+    ctx.strokeStyle = 'rgba(223,207,175,0.65)'; ctx.lineWidth = 2;
+    ctx.strokeRect(200, 695, 260, 54);
+    ctx.fillStyle = '#F5F3EE'; ctx.font = '500 19px "JetBrains Mono", monospace';
+    ctx.fillText('CODE: BFCM40', 330, 729);
+  }
+
+  const w = c.width, h = c.height;
+  const t = h * spec.top, b = h * spec.bot, l = w * spec.left, r = w * spec.right;
+
+  // Translucent Studio Vermilion danger zones
+  ctx.fillStyle = 'rgba(200, 62, 43, 0.24)';
+  ctx.fillRect(0, 0, w, t);
+  ctx.fillRect(0, h - b, w, b);
+  ctx.fillRect(0, t, l, h - t - b);
+  ctx.fillRect(w - r, t, r, h - t - b);
+
+  // Realistic subtle platform UI ghost icons in vertical danger zones so users see WHY margins exist
+  if (spec.aspect === '9:16') {
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    // Top Following | For You ghost bar
+    ctx.fillRect(w * 0.34, t * 0.48, w * 0.13, 8);
+    ctx.fillRect(w * 0.52, t * 0.48, w * 0.14, 8);
+    // Right action rail ghost circles (Heart / Comment / Share)
+    const rx = w - r * 0.5;
+    for (let k = 0; k < 4; k++) {
+      ctx.beginPath(); ctx.arc(rx, h - b - 60 - k * 84, 22, 0, Math.PI * 2); ctx.fill();
+    }
+    // Bottom caption & audio marquee ghost bars
+    ctx.fillRect(l + 10, h - b + 44, w * 0.42, 14);
+    ctx.fillRect(l + 10, h - b + 76, w * 0.64, 12);
+    ctx.fillRect(l + 10, h - b + 104, w * 0.50, 12);
+  }
+
+  // Crisp Safe-Zone border + architectural corner crosshairs
+  ctx.strokeStyle = '#3EC495'; ctx.lineWidth = 3;
+  ctx.strokeRect(l, t, w - l - r, h - t - b);
+
+  // Corner L-brackets
+  const cl = 24;
+  ctx.strokeStyle = '#F5F3EE'; ctx.lineWidth = 4;
+  const corners = [[l, t, 1, 1], [w - r, t, -1, 1], [l, h - b, 1, -1], [w - r, h - b, -1, -1]];
+  corners.forEach(([cx, cy, dx, dy]) => {
+    ctx.beginPath();
+    ctx.moveTo(cx + dx * cl, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + dy * cl);
+    ctx.stroke();
+  });
+
+  // Clean minimalist floating badge inside safe frame
+  ctx.textAlign = 'left';
+  const badgeText = 'SAFE AREA  ·  ' + spec.label.toUpperCase();
+  ctx.font = '500 18px "JetBrains Mono", monospace';
+  const bw = ctx.measureText(badgeText).width + 32;
+  ctx.fillStyle = 'rgba(18, 18, 16, 0.78)';
+  ctx.fillRect(l + 16, t + 16, bw, 38);
+  ctx.fillStyle = '#F5F3EE';
+  ctx.fillText(badgeText, l + 32, t + 41);
+}
+function loadSampleSafeZone() { loadedImg = null; drawSafeZone(); }
+function loadImageFileToSafeZone(f) {
+  if (!f || !f.type.startsWith('image/')) return;
+  const img = new Image();
+  img.onload = () => { loadedImg = img; drawSafeZone(); };
+  img.src = URL.createObjectURL(f);
+}
+document.getElementById('sz-file').addEventListener('change', e => loadImageFileToSafeZone(e.target.files[0]));
+(function bindSafeZoneDrop() {
+  const dz = document.querySelector('.wb-drop-couture');
+  if (!dz) return;
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => {
+    e.preventDefault(); e.stopPropagation();
+    dz.style.borderColor = '#121210'; dz.style.background = '#FFFFFF';
+  }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => {
+    e.preventDefault(); e.stopPropagation();
+    dz.style.borderColor = ''; dz.style.background = '';
+  }));
+  dz.addEventListener('drop', e => {
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    loadImageFileToSafeZone(f);
+  });
+})();
+function downloadSafeZone() {
+  const a = document.createElement('a'); a.href = document.getElementById('sz-canvas').toDataURL('image/png'); a.download = 'briefgate-safezone.png'; a.click();
+}
+
+// --- Tool 2: Subtitle & FTC QA ---
+function toSec(h, m, s, ms) { return (parseInt(h||'0',10)*3600) + (parseInt(m,10)*60) + parseInt(s,10) + (parseInt(ms,10)/1000); }
+function runSubtitleQA() {
+  const raw = document.getElementById('sub-input').value.replace(/^\uFEFF/, '');
+  const maxDur = parseFloat(document.getElementById('sub-dur').value || '15');
+  const blocks = raw.trim().split(/\r?\n\s*\r?\n/);
+  const reTs = /(?:(\d{2}):)?(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(?:(\d{2}):)?(\d{2}):(\d{2})[,.](\d{3})/;
+  const cues = [], findings = [];
+  for (const blk of blocks) {
+    const lines = blk.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    if (!lines.length || /^WEBVTT/i.test(lines[0]) || /^NOTE/i.test(lines[0])) continue;
+    const ti = lines.findIndex(l => l.includes('-->'));
+    if (ti === -1) continue;
+    const m = lines[ti].match(reTs);
+    if (!m) { findings.push({ st: 'fail', msg: 'Malformed timestamp: ' + lines[ti] }); continue; }
+    cues.push({ start: toSec(m[1],m[2],m[3],m[4]), end: toSec(m[5],m[6],m[7],m[8]), body: lines.slice(ti + 1), text: lines.slice(ti + 1).join(' ') });
+  }
+  for (let i = 0; i < cues.length; i++) {
+    const c = cues[i];
+    if (c.end <= c.start) findings.push({ st: 'fail', msg: `Cue #${i+1}: inverted timestamp` });
+    if (i > 0 && c.start < cues[i-1].end - 0.01) findings.push({ st: 'fail', msg: `Overlap between Cue #${i} and Cue #${i+1}` });
+    if (c.end > maxDur + 0.5) findings.push({ st: 'fail', msg: `Cue #${i+1} ends at ${c.end.toFixed(2)}s — exceeds ${maxDur}s video duration` });
+    for (const ln of c.body) {
+      const clean = ln.replace(/<[^>]+>/g, '');
+      if (clean.length > 42) findings.push({ st: 'warn', msg: `Cue #${i+1} line length ${clean.length} chars (> 42 chars)` });
+    }
+    for (const claim of ['#1', '100% GUARANTEED', 'CLINICALLY PROVEN']) {
+      if (c.text.toUpperCase().includes(claim)) findings.push({ st: 'fail', msg: `FTC Regulated Claim detected in Cue #${i+1}: "${claim}"` });
+    }
+  }
+  if (!findings.length) findings.push({ st: 'pass', msg: `All ${cues.length} caption cue(s) passed timeline, length, sync & FTC checks.` });
+  document.getElementById('sub-results').innerHTML = findings.map(f =>
+    `<div style="padding:10px 13px;border:1px solid var(--hairline);border-radius:8px;font-size:13px;"><span class="badge b-${f.st}">${f.st.toUpperCase()}</span> ${f.msg}</div>`
+  ).join('');
+}
+
+// --- Tool 3: Matrix YAML Generator ---
+function buildMatrixYaml() {
+  const checked = [...document.querySelectorAll('#mat-platforms input:checked')].map(i => i.value.split('|'));
+  const concepts = Math.max(1, parseInt(document.getElementById('mat-concepts').value || '2', 10));
+  const slots = [];
+  for (let c = 1; c <= concepts; c++) {
+    for (const [id, type, platform, ar, pack] of checked) {
+      let s = `    - id: "concept${c}-${id}"\n      type: "${type}"\n      concept: "Concept ${c}"\n      platform: "${platform}"\n      market: "US"\n      language: "en-US"\n`;
+      if (pack) s += `      rule_pack: "${pack}"\n`;
+      s += `      required: true\n      count: 1\n      requirements:\n        aspect_ratio:\n          value: "${ar}"\n`;
+      slots.push(s);
+    }
+  }
+  document.getElementById('mat-yaml').textContent = `manifest_version: "1.0"\nproject:\n  id: "US-CAMPAIGN-2026"\n  client: "Your Brand"\n  name: "Multi-Channel US Launch"\ndelivery:\n  slots:\n${slots.join('')}approval:\n  human_review_required: true\n  ai_results_require_confirmation: true\n`;
+  document.getElementById('mat-summary').textContent = `Generated ${slots.length} verifiable deliverable slot(s) (${concepts} concepts × ${checked.length} placements).`;
+}
+function downloadMatrixYaml() {
+  const blob = new Blob([document.getElementById('mat-yaml').textContent], { type: 'text/yaml' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'campaign.yaml'; a.click();
+}
+async function copyMcp() {
+  const txt = document.getElementById('mcp-json').textContent;
+  let ok = false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(txt);
+      ok = true;
+    }
+  } catch (_) {}
+  if (!ok) {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); ok = true; } catch (_) {}
+    document.body.removeChild(ta);
+  }
+  const b = document.getElementById('copy-mcp-btn');
+  b.textContent = ok ? 'Copied ✓' : 'Select & Copy';
+  setTimeout(() => b.textContent = 'Copy JSON', 1600);
+}
+
+// --- US-EN Default / 中文 Toggle ---
+let SITE_LANG = 'en';
+const SITE_I18N = {
+  en: {
+    nav_wb: 'Live Workbench', nav_story: 'Story & Guides', nav_mcp: 'MCP Gate', nav_bench: 'Benchmarks',
+    kicker: 'Open Source · MIT · 100% Local-First',
+    hero_h1: 'Every Client Brief Deserves a <em>Verifiable</em> Contract.',
+    hero_p: 'A client hands you a brief. Your team delivers a folder of ads. BriefGate verifies that the two actually match — catching wrong promo codes, CMYK prints, NTSC frame drift, and missing cutdowns locally on your machine with zero cloud uploads.',
+    cta_wb: 'Open Live Workbench ↓', cta_mcp: 'Connect Claude / Cursor MCP',
+    m_layers: 'Integrity to Contract QC', m_cache: '50-Asset Warm Re-Check', m_priv: 'Uploaded to Cloud',
+    wb_h2: 'Verify Specs Right Here. Nothing Leaves Your Browser.',
+    wb_p: 'Try three core BriefGate utilities instantly — Safe-Zone overlays, SRT/WebVTT & FTC compliance, and US Campaign Matrix YAML generation.'
+  },
+  zh: {
+    nav_wb: '在线体验台', nav_story: '故事与指南', nav_mcp: 'MCP 门禁', nav_bench: '实测基准',
+    kicker: '开源 · MIT 协议 · 100% 本地优先',
+    hero_h1: '每一份客户需求，都值得一份<em>可自动验收</em>的交付合同。',
+    hero_p: '客户发来一份 Brief，团队交付一整个素材文件夹。BriefGate 在本机直接核验两者是否真正一致——零云端上传，提前拦下错优惠码、CMYK 误投、NTSC 帧率漂移与缺件返工。',
+    cta_wb: '立即试用浏览器工具 ↓', cta_mcp: '接入 Claude / Cursor MCP',
+    m_layers: '五层递进质检', m_cache: '50 素材增量复检', m_priv: '云端原片上传',
+    wb_h2: '无需安装，直接在浏览器体验核心质检。',
+    wb_p: '零上传即刻试用安全区叠图、SRT/WebVTT 字幕与 FTC 合规检查，或生成标准 CDM v1.0 交付合同。'
+  }
+};
+function toggleSiteLang() {
+  SITE_LANG = SITE_LANG === 'en' ? 'zh' : 'en';
+  document.getElementById('site-lang-btn').textContent = SITE_LANG === 'en' ? '中文' : 'EN';
+  const d = SITE_I18N[SITE_LANG];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (d[k]) el.innerHTML = d[k];
+  });
+}
+
+// --- Silky GPU Scroll Reveal ---
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+drawSafeZone();
+runSubtitleQA();
+buildMatrixYaml();
+</script>
+<script type="module" id="briefgate-gl-engine">
+// =========================================================================
+// BRIEFGATE v6.0 — ALABASTER GALLERY LIQUID OPTICAL CRYSTAL (Three.js ES Module)
+// Full Cinema Post-Processing: EffectComposer + RenderPass + UnrealBloomPass + Custom Dispersion/Grain ShaderPass
+// 160x160 GPU GLSL Liquid Crystal refracting 4K Serif Typography + 20,000 GPU Particle Stream
+// =========================================================================
+const canvas = document.getElementById('hero-webgl-canvas');
+const shell = document.getElementById('hero-3d');
+
+const elTitle = document.getElementById('insp-title');
+const elBadge = document.getElementById('insp-badge');
+const elScanned = document.getElementById('tel-scanned');
+const elPass = document.getElementById('tel-pass');
+const elFail = document.getElementById('tel-fail');
+const elTime = document.getElementById('tel-time');
+const elSzPills = document.getElementById('insp-sz-pills');
+
+let scannedCount = 50, passCount = 34, failCount = 16;
+function setHUD(title, badge, isFail) {
+  if (elTitle) elTitle.textContent = title;
+  if (elBadge) {
+    elBadge.textContent = badge;
+    elBadge.className = 'hud-badge' + (isFail ? ' fail' : '');
+  }
+}
+
+// Offline 2D Editorial Fallback (if CDN is blocked in air-gapped environments)
+function mountFallbackEditorial() {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  let w = canvas.width = shell.clientWidth * 2;
+  let h = canvas.height = shell.clientHeight * 2;
+  let t = 0;
+  window.BG3D = {
+    setMode(m, btn) {
+      document.querySelectorAll('.mode-pill[data-mode]').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (elSzPills) elSzPills.classList.toggle('visible', m === 'safezone');
+      if (m === 'diff') setHUD('BRIEF DIFF v1 → v2 · 4 STALE', 'INVALIDATED', true);
+      else if (m === 'safezone') setHUD('SAFE-ZONE OPTICS · TIKTOK 9:16', 'VIEWFINDER', false);
+      else if (m === 'autofix') setHUD('AUTO-FIX & SHA-256 SEAL', 'SEALED', false);
+      else setHUD('OPTICAL GATE · L1–L5', 'VERIFIED', false);
+    },
+    setSafePreset(p, btn) {
+      if (btn) { btn.parentElement.querySelectorAll('.sz-chip').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+      setHUD('SAFE-ZONE OPTICS · ' + p.toUpperCase(), 'VIEWFINDER', false);
+    },
+    injectRogue() {
+      scannedCount++; failCount++;
+      if (elScanned) elScanned.textContent = scannedCount;
+      if (elFail) elFail.textContent = failCount;
+      setHUD('ROGUE CMYK / FTC CLAIM CAUGHT', 'QUARANTINED', true);
+    }
+  };
+  function draw() {
+    t += 0.015;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#F3F0E9'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#121210'; ctx.textAlign = 'center';
+    ctx.font = `300 ${Math.round(w * 0.068)}px "Cormorant Garamond", Georgia, serif`;
+    ctx.fillText('Every Client Brief', w * 0.5, h * 0.44);
+    ctx.font = `italic 300 ${Math.round(w * 0.072)}px "Cormorant Garamond", Georgia, serif`;
+    ctx.fillText('Verifiable Contract.', w * 0.5, h * 0.58);
+    // Subtle translucent glass lens preview
+    const grad = ctx.createRadialGradient(w*0.5, h*0.5, w*0.02, w*0.5, h*0.5, w*0.18);
+    grad.addColorStop(0, 'rgba(255,255,255,0.55)');
+    grad.addColorStop(0.65, 'rgba(214,184,122,0.16)');
+    grad.addColorStop(1, 'rgba(243,240,233,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.ellipse(w*0.5, h*0.5, w*0.22, h*0.24, Math.sin(t)*0.12, 0, Math.PI*2); ctx.fill();
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+let THREE, EffectComposer, RenderPass, UnrealBloomPass, ShaderPass;
+try {
+  THREE = await import('three');
+  ({ EffectComposer } = await import('three/addons/postprocessing/EffectComposer.js'));
+  ({ RenderPass } = await import('three/addons/postprocessing/RenderPass.js'));
+  ({ UnrealBloomPass } = await import('three/addons/postprocessing/UnrealBloomPass.js'));
+  ({ ShaderPass } = await import('three/addons/postprocessing/ShaderPass.js'));
+} catch (err) {
+  mountFallbackEditorial();
+}
+
+if (THREE && canvas && shell) {
+  // Wait briefly for Cormorant Garamond webfont so the 4K refracted serif looks razor-sharp
+  if (document.fonts && document.fonts.ready) {
+    try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 900))]); } catch (_) {}
+  }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let width = shell.clientWidth;
+  let height = shell.clientHeight;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(width, height, false);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.04;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
+  camera.position.set(0, 0, 10.6);
+
+  // =========================================================================
+  // PASS 1 SCENE (BACKDROP): Alabaster Daylight + 4K High-Fashion Serif + 20,000 GPU Particles
+  // Rendered at FULL HiDPI resolution into backdropRT so crystal refraction is TACK SHARP!
+  // =========================================================================
+  const bgScene = new THREE.Scene();
+  bgScene.background = new THREE.Color(0xF3F0E9);
+
+  const backdropRT = new THREE.WebGLRenderTarget(
+    Math.floor(width * dpr),
+    Math.floor(height * dpr),
+    { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, type: THREE.HalfFloatType }
+  );
+
+  // 1A. Giant Ultra-Sharp Editorial Typography Canvas Plane (2560 x 1440)
+  function buildTypographyTexture(isZh) {
+    const c = document.createElement('canvas');
+    c.width = 2560; c.height = 1440;
+    const ctx = c.getContext('2d');
+
+    // Warm sunlit gallery wall gradient (Bottega Veneta / Rimowa daylight)
+    const bg = ctx.createRadialGradient(1280, 660, 120, 1280, 720, 1520);
+    bg.addColorStop(0, '#FAF8F3');
+    bg.addColorStop(0.58, '#F3F0E9');
+    bg.addColorStop(1, '#E6E0D3');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, 2560, 1440);
+
+    // Subtle architectural hairlines
+    ctx.strokeStyle = 'rgba(18, 18, 16, 0.055)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(1280, 180); ctx.lineTo(1280, 1260);
+    ctx.moveTo(220, 720); ctx.lineTo(2340, 720);
+    ctx.stroke();
+
+    // Giant Ultra-Light Vogue / Kinfolk Display Serif
+    ctx.fillStyle = '#141311';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (isZh) {
+      ctx.font = '300 180px "Cormorant Garamond", "Noto Serif SC", Georgia, serif';
+      ctx.fillText('每一份客户需求', 1280, 590);
+      ctx.fillStyle = '#154734';
+      ctx.font = 'italic 300 190px "Cormorant Garamond", "Noto Serif SC", Georgia, serif';
+      ctx.fillText('皆为可验证合同', 1280, 825);
+    } else {
+      ctx.font = '300 228px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText('Every Client Brief', 1280, 585);
+      ctx.font = 'italic 300 242px "Cormorant Garamond", Georgia, serif';
+      ctx.fillStyle = '#154734';
+      ctx.fillText('Verifiable Contract.', 1280, 835);
+    }
+
+    // Whisper-thin editorial micro-caption under typography
+    ctx.fillStyle = 'rgba(18, 18, 16, 0.36)';
+    ctx.font = '400 26px "JetBrains Mono", monospace';
+    ctx.fillText('BRIEFGATE  ·  CDM v1.0  ·  FIVE-LAYER OPTICAL VERIFICATION  ·  ZERO CLOUD UPLOAD', 1280, 1020);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return tex;
+  }
+
+  const typoMat = new THREE.MeshBasicMaterial({ map: buildTypographyTexture(false) });
+  const typoPlane = new THREE.Mesh(new THREE.PlaneGeometry(17.2, 9.675), typoMat);
+  typoPlane.position.set(0, 0, -3.2);
+  bgScene.add(typoPlane);
+
+  // Sync typography when user clicks EN | 中文
+  window.addEventListener('briefgate-lang-change', e => {
+    const newTex = buildTypographyTexture(e.detail === 'zh');
+    if (typoMat.map) typoMat.map.dispose();
+    typoMat.map = newTex;
+    typoMat.needsUpdate = true;
+  });
+
+  // 1B. 20,000 GPU PARTICLE FLUID STREAM (Custom GLSL Vertex + Fragment Shader)
+  // Flows as a sweeping silk-like river across the gallery, splitting cleanly at x = 0!
+  const PARTICLE_COUNT = 20000;
+  const pSeeds = new Float32Array(PARTICLE_COUNT * 4); // (tOffset, laneY, laneZ, role: 0=pass, 1=fail, 2=diffStale)
+  const pPos = new Float32Array(PARTICLE_COUNT * 3);
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    pSeeds[i * 4 + 0] = Math.random();
+    pSeeds[i * 4 + 1] = (Math.random() - 0.5) * 2.0;
+    pSeeds[i * 4 + 2] = (Math.random() - 0.5) * 2.0;
+    const r = Math.random();
+    pSeeds[i * 4 + 3] = r < 0.16 ? 1.0 : (r < 0.34 ? 2.0 : 0.0);
+    pPos[i * 3] = 0; pPos[i * 3 + 1] = 0; pPos[i * 3 + 2] = 0;
+  }
+  const particleGeo = new THREE.BufferGeometry();
+  particleGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  particleGeo.setAttribute('aSeed', new THREE.BufferAttribute(pSeeds, 4));
+
+  const particleUniforms = {
+    uTime: { value: 0 },
+    uPixelRatio: { value: dpr },
+    uDiffMode: { value: 0.0 },
+    uSealMode: { value: 0.0 },
+    uSafeMode: { value: 0.0 },
+    uRogueBurst: { value: 0.0 },
+    uMouse: { value: new THREE.Vector2(0, 0) }
+  };
+
+  const particleMat = new THREE.ShaderMaterial({
+    uniforms: particleUniforms,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `
+      attribute vec4 aSeed;
+      uniform float uTime;
+      uniform float uPixelRatio;
+      uniform float uDiffMode;
+      uniform float uSealMode;
+      uniform float uSafeMode;
+      uniform float uRogueBurst;
+      uniform vec2 uMouse;
+      varying vec3 vColor;
+      varying float vAlpha;
+
+      void main() {
+        float role = aSeed.w; // 0 = pass, 1 = fail, 2 = diff-stale
+        float speed = mix(0.068, 0.022, uDiffMode); // Slow-motion time dilation in Diff Mode!
+        float t = fract(aSeed.x + uTime * speed);
+        float x = (t - 0.5) * 18.5;
+
+        // Silky S-curve silk river passing through the central crystal at x = 0
+        float ribbon = sin(x * 0.42 + uTime * 0.55) * 0.55;
+        float spread = mix(1.45, 0.42, exp(-x * x * 0.18)); // Focuses into the optical lens at x = 0
+        float y = ribbon + aSeed.y * spread + cos(x * 0.8 + aSeed.z * 6.0 + uTime) * 0.16;
+        float z = aSeed.z * spread * 0.9 - 0.6;
+
+        // Post-Gate physical optical split (x > 0)
+        float post = smoothstep(-0.3, 4.2, x);
+        float isFail = step(0.5, role) * (1.0 - step(1.5, role));
+        float isStale = step(1.5, role);
+
+        // Mode 01/02: Defective / Stale particles deflect into a crisp upper vermilion stream
+        float deflect = post * (isFail * (1.0 - uSealMode) + isStale * uDiffMode * (1.0 - uSealMode));
+        y += deflect * 2.15 + uRogueBurst * isFail * sin(t * 24.0) * 0.45;
+        z += deflect * 0.7;
+
+        // Mode 04 Auto-Fix & Seal: Vortex spiral inward into the crystal seal!
+        if (uSealMode > 0.01) {
+          float ang = aSeed.x * 6.28318 * 3.0 + uTime * 0.65;
+          float rad = 2.65 + aSeed.y * 0.65;
+          vec3 orbitPos = vec3(cos(ang) * rad, sin(ang) * rad * 0.88, sin(ang * 2.0) * 0.7);
+          vec3 flowPos = vec3(x, y, z);
+          vec3 finalP = mix(flowPos, orbitPos, uSealMode);
+          x = finalP.x; y = finalP.y; z = finalP.z;
+        }
+
+        // Mode 03 Safe-Zone: Gently push stream softly into outer gallery perimeter
+        z -= uSafeMode * 1.4;
+
+        // Subtle mouse magnetic curl
+        vec2 toMouse = vec2(x, y) - uMouse * vec2(6.5, 3.8);
+        float mDist = length(toMouse);
+        float mForce = exp(-mDist * 0.75) * 0.32;
+        x += normalize(toMouse + 0.001).x * mForce;
+        y += normalize(toMouse + 0.001).y * mForce;
+
+        vec4 mvPos = modelViewMatrix * vec4(x, y, z, 1.0);
+        gl_Position = projectionMatrix * mvPos;
+        gl_PointSize = (mix(1.7, 3.1, fract(aSeed.y * 13.7)) * uPixelRatio) * (10.0 / max(1.0, -mvPos.z));
+
+        // High-fashion gallery palette:
+        // Pre-gate: warm graphite-champagne | Pass: brushed champagne gold & pine | Fail/Stale: Studio Vermilion
+        vec3 colRaw  = vec3(0.42, 0.39, 0.34);
+        vec3 colGold = vec3(0.66, 0.53, 0.27);
+        vec3 colPine = vec3(0.08, 0.30, 0.21);
+        vec3 colVerm = vec3(0.80, 0.22, 0.14);
+
+        vec3 passCol = mix(colGold, colPine, smoothstep(-0.2, 0.5, aSeed.y));
+        vec3 postCol = mix(passCol, colVerm, clamp(isFail * (1.0 - uSealMode) + isStale * uDiffMode * (1.0 - uSealMode), 0.0, 1.0));
+        vColor = mix(colRaw, postCol, max(post, uSealMode));
+
+        float edgeFade = smoothstep(0.0, 0.08, t) * smoothstep(1.0, 0.92, t);
+        vAlpha = edgeFade * mix(0.42, 0.82, max(post, uSealMode)) * (1.0 - uSafeMode * 0.55);
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vColor;
+      varying float vAlpha;
+      void main() {
+        vec2 c = gl_PointCoord - 0.5;
+        float d = length(c);
+        if (d > 0.5) discard;
+        float soft = smoothstep(0.5, 0.08, d);
+        gl_FragColor = vec4(vColor, soft * vAlpha);
+      }
+    `
+  });
+  const particleCloud = new THREE.Points(particleGeo, particleMat);
+  bgScene.add(particleCloud);
+
+  // =========================================================================
+  // PASS 2 SCENE (MAIN): 160x160 GPU GLSL Liquid Optical Crystal Sculpture
+  // + Safe-Zone Laser Viewfinder Lines (Mode 03)
+  // =========================================================================
+  const mainScene = new THREE.Scene();
+
+  // Render the exact backdropRT behind the foreground crystal so background stays 100% tack sharp
+  const bgQuad = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    new THREE.ShaderMaterial({
+      uniforms: { tBackdrop: { value: backdropRT.texture } },
+      depthTest: false, depthWrite: false,
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+      fragmentShader: `uniform sampler2D tBackdrop; varying vec2 vUv; void main(){ gl_FragColor = texture2D(tBackdrop, vUv); }`
+    })
+  );
+  bgQuad.frustumCulled = false;
+  bgQuad.renderOrder = -10;
+  mainScene.add(bgQuad);
+
+  // 160 x 160 High-Density Sculptural Crystal Geometry (25,600 vertices!)
+  const crystalGeo = new THREE.SphereGeometry(2.38, 160, 160);
+  const crystalUniforms = {
+    uTime: { value: 0 },
+    uBackdrop: { value: backdropRT.texture },
+    uResolution: { value: new THREE.Vector2(width * dpr, height * dpr) },
+    uMouse: { value: new THREE.Vector2(0, 0) },
+    uRipple: { value: 0.0 },
+    uDiffMorph: { value: 0.0 },
+    uSafeMorph: { value: 0.0 },
+    uSealMorph: { value: 0.0 },
+    uSafeAspect: { value: 0.5625 }, // 9:16 default (0.5625), 16:9 for CTV (1.777)
+    uAccentTint: { value: new THREE.Color(0xD6B87A) }
+  };
+
+  const crystalMat = new THREE.ShaderMaterial({
+    uniforms: crystalUniforms,
+    transparent: true,
+    vertexShader: `
+      uniform float uTime;
+      uniform vec2 uMouse;
+      uniform float uRipple;
+      uniform float uDiffMorph;
+      uniform float uSafeMorph;
+      uniform float uSealMorph;
+      uniform float uSafeAspect;
+
+      varying vec3 vNormalView;
+      varying vec3 vViewPos;
+      varying vec3 vWorldNormal;
+      varying float vElev;
+
+      // Smooth 3D Simplex-like organic harmonic displacement (GPU analytic sculpture)
+      float organicField(vec3 p, float t) {
+        float w1 = sin(p.x * 1.65 + t * 0.72) * cos(p.y * 1.45 - t * 0.58) * sin(p.z * 1.55 + t * 0.45);
+        float w2 = sin(p.x * 3.1 - p.y * 2.4 + t * 1.05) * 0.34;
+        float w3 = cos(p.z * 2.8 + p.x * 1.9 - t * 0.85) * 0.22;
+        return (w1 + w2 + w3);
+      }
+
+      vec3 computeSculptedPos(vec3 basePos) {
+        vec3 n = normalize(basePos);
+        // 1. Flowing Liquid Silk-Crystal Ribbon (Horizontal luxury sweep)
+        vec3 p = basePos;
+        p.x *= 1.48;
+        p.y *= 0.86;
+        p.z *= 0.62;
+
+        float t = uTime * mix(1.0, 0.35, uDiffMorph);
+        float field = organicField(n * 1.45, t);
+        float ripple = sin(length(n.xy - uMouse * 0.8) * 10.0 - uTime * 4.5) * uRipple * 0.22;
+        float diffSplit = sin(n.x * 7.0 + uTime * 2.0) * uDiffMorph * 0.24;
+
+        p += n * (field * 0.44 + ripple + diffSplit);
+
+        // 2. Mode 03 Safe-Zone: Morph smoothly into a precision flat optical glass viewfinder slab!
+        float boxW = uSafeAspect > 1.0 ? 3.25 : 1.78;
+        float boxH = uSafeAspect > 1.0 ? 1.84 : 3.12;
+        vec3 slab = vec3(
+          clamp(n.x * 1.55, -1.0, 1.0) * boxW,
+          clamp(n.y * 1.55, -1.0, 1.0) * boxH,
+          clamp(n.z * 1.55, -1.0, 1.0) * 0.14
+        );
+        p = mix(p, slab, uSafeMorph);
+
+        // 3. Mode 04 Auto-Fix & Seal: Morph into a flawless faceted crystal medallion seal!
+        vec3 seal = n * 2.15;
+        seal.z *= 0.58;
+        float facet = abs(sin(n.x * 6.0)) * abs(cos(n.y * 6.0)) * 0.08;
+        seal += n * facet;
+        p = mix(p, seal, uSealMorph);
+
+        return p;
+      }
+
+      void main() {
+        vec3 pos = computeSculptedPos(position);
+
+        // Finite-difference tangent recalculation for ultra-crisp optical normals!
+        float eps = 0.015;
+        vec3 tangent1 = normalize(abs(normal.y) < 0.99 ? cross(normal, vec3(0.0, 1.0, 0.0)) : cross(normal, vec3(1.0, 0.0, 0.0)));
+        vec3 tangent2 = normalize(cross(normal, tangent1));
+        vec3 p1 = computeSculptedPos(position + tangent1 * eps);
+        vec3 p2 = computeSculptedPos(position + tangent2 * eps);
+        vec3 calcNormal = normalize(cross(p1 - pos, p2 - pos));
+
+        vElev = length(pos) - 2.2;
+        vWorldNormal = normalize(mat3(modelMatrix) * calcNormal);
+        vNormalView = normalize(normalMatrix * calcNormal);
+        vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+        vViewPos = -mvPos.xyz;
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uBackdrop;
+      uniform vec2 uResolution;
+      uniform float uTime;
+      uniform float uSafeMorph;
+      uniform float uSealMorph;
+      uniform vec3 uAccentTint;
+
+      varying vec3 vNormalView;
+      varying vec3 vViewPos;
+      varying vec3 vWorldNormal;
+      varying float vElev;
+
+      void main() {
+        vec3 N = normalize(vNormalView);
+        vec3 V = normalize(vViewPos);
+        vec2 screenUV = gl_FragCoord.xy / uResolution;
+
+        // 1. REAL THREE-CHANNEL RGB CHROMATIC DISPERSION (Tack-Sharp Typography Refraction!)
+        float refractStrength = mix(0.072, 0.018, uSafeMorph);
+        vec2 offsetR = N.xy * refractStrength * 0.90;
+        vec2 offsetG = N.xy * refractStrength * 1.00;
+        vec2 offsetB = N.xy * refractStrength * 1.12;
+
+        // Subtle second-order lens curvature magnification
+        float r = texture2D(uBackdrop, clamp(screenUV - offsetR, 0.002, 0.998)).r;
+        float g = texture2D(uBackdrop, clamp(screenUV - offsetG, 0.002, 0.998)).g;
+        float b = texture2D(uBackdrop, clamp(screenUV - offsetB, 0.002, 0.998)).b;
+        vec3 refracted = vec3(r, g, b);
+
+        // 2. FRESNEL + ANISOTROPIC CHAMPAGNE-GOLD STUDIO SPECULAR HIGHLIGHTS
+        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.1);
+
+        vec3 L1 = normalize(vec3(0.65, 0.85, 0.72));  // Warm gallery skylight
+        vec3 L2 = normalize(vec3(-0.80, -0.35, 0.65)); // Cool architectural bounce
+        vec3 H1 = normalize(L1 + V);
+        vec3 H2 = normalize(L2 + V);
+
+        float spec1 = pow(max(dot(N, H1), 0.0), 110.0);
+        float spec2 = pow(max(dot(N, H2), 0.0), 48.0);
+        // Soft brushed anisotropic sheen band
+        float aniso = pow(max(0.0, 1.0 - abs(dot(N, normalize(vec3(0.2, 0.95, 0.25))))), 6.0) * 0.22;
+
+        // 3. DELICATE PRISMATIC IRIDESCENCE AT GRAZING ANGLES
+        float iridPhase = dot(N, V) * 5.2 + vElev * 2.4 + uTime * 0.35;
+        vec3 irid = 0.5 + 0.5 * cos(iridPhase + vec3(0.0, 2.094, 4.188));
+        vec3 champagne = mix(vec3(0.86, 0.76, 0.56), uAccentTint, 0.35 + uSealMorph * 0.4);
+
+        vec3 col = refracted;
+        // Very subtle optical glass absorption tint
+        col = mix(col, col * vec3(0.99, 0.985, 0.97), 0.28);
+        // Add crisp gallery softbox speculars (triggers delicate UnrealBloomPass halation!)
+        col += vec3(1.18, 1.15, 1.08) * spec1 * 0.95;
+        col += champagne * (spec2 * 0.48 + aniso * (0.45 + uSealMorph * 0.65));
+        // Prismatic champagne-rainbow edge rim
+        col += mix(champagne, irid, 0.42) * fresnel * 0.62;
+        // Ultra-crisp optical edge contour so glass reads cleanly on light alabaster
+        float edgeDark = smoothstep(0.68, 0.96, fresnel) * 0.16;
+        col = mix(col, vec3(0.14, 0.13, 0.11), edgeDark);
+
+        gl_FragColor = vec4(col, 0.99);
+      }
+    `
+  });
+
+  const crystalMesh = new THREE.Mesh(crystalGeo, crystalMat);
+  mainScene.add(crystalMesh);
+
+  // Mode 03: Ultra-Fine 3D Optical Safe-Zone Laser Hairlines
+  const safeOverlayGroup = new THREE.Group();
+  safeOverlayGroup.visible = false;
+  mainScene.add(safeOverlayGroup);
+
+  function rebuildSafeLines(preset) {
+    while (safeOverlayGroup.children.length) safeOverlayGroup.remove(safeOverlayGroup.children[0]);
+    const cfg = preset === 'ctv'
+      ? { w: 6.5, h: 3.68, top: 0.05, bot: 0.05, left: 0.05, right: 0.05, aspect: 1.777, label: 'US CTV 16:9 · SMPTE 90%' }
+      : preset === 'reels'
+      ? { w: 3.56, h: 6.24, top: 0.14, bot: 0.35, left: 0.06, right: 0.06, aspect: 0.5625, label: 'IG REELS 9:16 · BOT 35%' }
+      : { w: 3.56, h: 6.24, top: 0.12, bot: 0.25, left: 0.05, right: 0.15, aspect: 0.5625, label: 'TIKTOK 9:16 · UI OBSTRUCTION' };
+
+    crystalUniforms.uSafeAspect.value = cfg.aspect;
+
+    // Outer champagne hairline border
+    const outer = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.PlaneGeometry(cfg.w, cfg.h)),
+      new THREE.LineBasicMaterial({ color: 0x121210, transparent: true, opacity: 0.55 })
+    );
+    outer.position.z = 0.24;
+    safeOverlayGroup.add(outer);
+
+    // Subtle vermilion danger washes
+    const dMat = new THREE.MeshBasicMaterial({ color: 0xC83E2B, transparent: true, opacity: 0.16, side: THREE.DoubleSide });
+    const addDanger = (zw, zh, zx, zy) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(zw, zh), dMat);
+      m.position.set(zx, zy, 0.22);
+      safeOverlayGroup.add(m);
+    };
+    addDanger(cfg.w, cfg.h * cfg.top, 0, cfg.h / 2 - (cfg.h * cfg.top) / 2);
+    addDanger(cfg.w, cfg.h * cfg.bot, 0, -cfg.h / 2 + (cfg.h * cfg.bot) / 2);
+    const midH = cfg.h * (1 - cfg.top - cfg.bot);
+    const midY = (cfg.h * (cfg.bot - cfg.top)) / 2;
+    addDanger(cfg.w * cfg.right, midH, cfg.w / 2 - (cfg.w * cfg.right) / 2, midY);
+    addDanger(cfg.w * cfg.left, midH, -cfg.w / 2 + (cfg.w * cfg.left) / 2, midY);
+
+    // Crisp emerald-pine inner safe-zone rectangle
+    const sw = cfg.w * (1 - cfg.left - cfg.right);
+    const sx = (cfg.w * (cfg.left - cfg.right)) / 2;
+    const safeLine = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.PlaneGeometry(sw, midH)),
+      new THREE.LineBasicMaterial({ color: 0x154734, transparent: true, opacity: 0.92 })
+    );
+    safeLine.position.set(sx, midY, 0.26);
+    safeOverlayGroup.add(safeLine);
+
+    setHUD('SAFE-ZONE · ' + cfg.label, 'VIEWFINDER', false);
+  }
+
+  // =========================================================================
+  // PASS 3: FULL CINEMA POST-PROCESSING PIPELINE
+  // EffectComposer -> RenderPass -> UnrealBloomPass -> Custom RGB Dispersion + 35mm Grain + Vignette ShaderPass
+  // =========================================================================
+  const composer = new EffectComposer(renderer);
+  composer.setPixelRatio(dpr);
+  composer.setSize(width, height);
+
+  const renderPass = new RenderPass(mainScene, camera);
+  composer.addPass(renderPass);
+
+  // Calibrated daylight bloom: catches ONLY bright >0.92 crystal specular glints!
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.22, 0.42, 0.92);
+  composer.addPass(bloomPass);
+
+  const editorialPostPass = new ShaderPass({
+    uniforms: {
+      tDiffuse: { value: null },
+      uTime: { value: 0 },
+      uChroma: { value: 0.0014 }
+    },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `
+      uniform sampler2D tDiffuse;
+      uniform float uTime;
+      uniform float uChroma;
+      varying vec2 vUv;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+      void main() {
+        vec2 dir = vUv - 0.5;
+        float dist = length(dir);
+        vec2 shift = dir * dist * uChroma;
+        float r = texture2D(tDiffuse, vUv + shift).r;
+        float g = texture2D(tDiffuse, vUv).g;
+        float b = texture2D(tDiffuse, vUv - shift).b;
+        vec3 col = vec3(r, g, b);
+        // Ultra-refined gallery vignette (warm stone edge)
+        float vig = smoothstep(0.95, 0.35, dist);
+        col = mix(col * 0.93, col, vig);
+        // Tactile analog film grain
+        col += (hash(vUv * 1200.0 + fract(uTime)) - 0.5) * 0.011;
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `
+  });
+  composer.addPass(editorialPostPass);
+
+  // =========================================================================
+  // INTERACTION: SILKY ORBIT DRAG + MOUSE REFRACTION RIPPLE + 4 MODES
+  // =========================================================================
+  let isDragging = false, prevX = 0, prevY = 0;
+  let targetRotY = 0.0, targetRotX = 0.0, curRotY = 0.0, curRotX = 0.0;
+  let mouseNX = 0, mouseNY = 0, targetRipple = 0, curRipple = 0;
+  let targetDiff = 0, targetSafe = 0, targetSeal = 0, targetRogue = 0;
+
+  canvas.addEventListener('pointerdown', e => {
+    isDragging = true; prevX = e.clientX; prevY = e.clientY;
+    targetRipple = 1.0;
+  });
+  window.addEventListener('pointerup', () => { isDragging = false; });
+  window.addEventListener('pointermove', e => {
+    const rect = canvas.getBoundingClientRect();
+    mouseNX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    mouseNY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    targetRipple = Math.min(1.0, targetRipple + 0.14);
+    if (isDragging) {
+      targetRotY += (e.clientX - prevX) * 0.006;
+      targetRotX = Math.max(-0.55, Math.min(0.55, targetRotX + (e.clientY - prevY) * 0.005));
+      prevX = e.clientX; prevY = e.clientY;
+    }
+  });
+
+  window.BG3D = {
+    setMode(mode, btn) {
+      document.querySelectorAll('.mode-pill[data-mode]').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (elSzPills) elSzPills.classList.toggle('visible', mode === 'safezone');
+
+      targetDiff = mode === 'diff' ? 1.0 : 0.0;
+      targetSafe = mode === 'safezone' ? 1.0 : 0.0;
+      targetSeal = mode === 'autofix' ? 1.0 : 0.0;
+      targetRipple = 1.0;
+
+      if (mode === 'gate') {
+        safeOverlayGroup.visible = false;
+        crystalUniforms.uAccentTint.value.setHex(0xD6B87A);
+        setHUD('OPTICAL GATE · L1–L5', 'VERIFIED', false);
+      } else if (mode === 'diff') {
+        safeOverlayGroup.visible = false;
+        crystalUniforms.uAccentTint.value.setHex(0xC83E2B);
+        setHUD('BRIEF DIFF v1 → v2 · 4 STALE ISOLATED', 'TIME DILATION', true);
+      } else if (mode === 'safezone') {
+        safeOverlayGroup.visible = true;
+        targetRotY = 0; targetRotX = 0;
+        crystalUniforms.uAccentTint.value.setHex(0x154734);
+        rebuildSafeLines('tiktok');
+      } else if (mode === 'autofix') {
+        safeOverlayGroup.visible = false;
+        crystalUniforms.uAccentTint.value.setHex(0xC9A255);
+        passCount += failCount; failCount = 0;
+        if (elPass) elPass.textContent = passCount;
+        if (elFail) elFail.textContent = failCount;
+        setHUD('AUTO-FIX COMPLETE · SHA-256 SEALED', '0 FAILURES', false);
+      }
+    },
+    setSafePreset(preset, btn) {
+      if (btn) { btn.parentElement.querySelectorAll('.sz-chip').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+      rebuildSafeLines(preset);
+      targetRipple = 0.8;
+    },
+    injectRogue() {
+      scannedCount++; failCount++;
+      if (elScanned) elScanned.textContent = scannedCount;
+      if (elFail) elFail.textContent = failCount;
+      targetRogue = 1.0; targetRipple = 1.2;
+      crystalUniforms.uAccentTint.value.setHex(0xC83E2B);
+      setHUD('ROGUE CMYK / FTC CLAIM INTERCEPTED', 'QUARANTINED', true);
+    }
+  };
+
+  // =========================================================================
+  // 60FPS RENDER LOOP (2-Pass Full-Res Refraction + Cinema Post-Processing)
+  // =========================================================================
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+
+    // Smooth spring physics
+    curRotY += (targetRotY + mouseNX * 0.24 - curRotY) * 0.055;
+    curRotX += (targetRotX - mouseNY * 0.18 - curRotX) * 0.055;
+    targetRipple *= 0.94;
+    curRipple += (targetRipple - curRipple) * 0.12;
+    targetRogue *= 0.96;
+
+    crystalUniforms.uTime.value = t;
+    crystalUniforms.uMouse.value.set(mouseNX, mouseNY);
+    crystalUniforms.uRipple.value = curRipple;
+    crystalUniforms.uDiffMorph.value += (targetDiff - crystalUniforms.uDiffMorph.value) * 0.05;
+    crystalUniforms.uSafeMorph.value += (targetSafe - crystalUniforms.uSafeMorph.value) * 0.06;
+    crystalUniforms.uSealMorph.value += (targetSeal - crystalUniforms.uSealMorph.value) * 0.05;
+
+    particleUniforms.uTime.value = t;
+    particleUniforms.uDiffMode.value = crystalUniforms.uDiffMorph.value;
+    particleUniforms.uSafeMode.value = crystalUniforms.uSafeMorph.value;
+    particleUniforms.uSealMode.value = crystalUniforms.uSealMorph.value;
+    particleUniforms.uRogueBurst.value = targetRogue;
+    particleUniforms.uMouse.value.set(mouseNX, mouseNY);
+
+    editorialPostPass.uniforms.uTime.value = t;
+    editorialPostPass.uniforms.uChroma.value = 0.0012 + curRipple * 0.0022 + targetRogue * 0.004;
+
+    crystalMesh.rotation.y = curRotY + (targetSafe < 0.5 ? Math.sin(t * 0.28) * 0.14 : 0);
+    crystalMesh.rotation.x = curRotX + (targetSafe < 0.5 ? Math.cos(t * 0.22) * 0.08 : 0);
+    if (safeOverlayGroup.visible) {
+      safeOverlayGroup.rotation.y = crystalMesh.rotation.y * 0.6;
+      safeOverlayGroup.rotation.x = crystalMesh.rotation.x * 0.6;
+    }
+
+    // Pass 1: Render Alabaster Typography + 20,000 Particles to full-res backdropRT
+    renderer.setRenderTarget(backdropRT);
+    renderer.render(bgScene, camera);
+    renderer.setRenderTarget(null);
+
+    // Pass 2 & 3: Render Foreground Liquid Crystal + UnrealBloomPass + Chroma/Grain Composer
+    composer.render();
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    width = shell.clientWidth; height = shell.clientHeight;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height, false);
+    composer.setSize(width, height);
+    backdropRT.setSize(Math.floor(width * dpr), Math.floor(height * dpr));
+    crystalUniforms.uResolution.value.set(width * dpr, height * dpr);
+  });
+}
+</script>
+</body>
+</html>

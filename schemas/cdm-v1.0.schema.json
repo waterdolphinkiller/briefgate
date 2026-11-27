@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://briefgate.dev/schemas/cdm-v1.0.schema.json",
+  "title": "Creative Delivery Manifest (CDM) v1.0",
+  "description": "Machine-readable delivery contract mapping client brief requirements to verifiable creative deliverable slots.",
+  "type": "object",
+  "required": ["manifest_version", "project", "delivery"],
+  "properties": {
+    "manifest_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "project": {
+      "type": "object",
+      "required": ["id", "client", "name"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "client": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "deadline": { "type": "string" },
+        "timezone": { "type": "string" },
+        "naming_convention": { "type": "string" }
+      }
+    },
+    "brief": {
+      "type": "object",
+      "properties": {
+        "version": { "type": "integer", "minimum": 1 },
+        "source": { "type": "string" },
+        "hash": { "type": "string" },
+        "effective_date": { "type": "string" }
+      }
+    },
+    "cross_asset_rules": {
+      "type": "object",
+      "properties": {
+        "expected_price": { "type": "string" },
+        "expected_promo_code": { "type": "string" },
+        "expected_campaign_date": { "type": "string" },
+        "expected_cta": { "type": "string" },
+        "expected_url": { "type": "string" },
+        "expected_disclaimer": { "type": "string" },
+        "banned_words": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "require_consistent_entities": { "type": "boolean", "default": true }
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "properties": {
+        "matrix": {
+          "type": "object",
+          "description": "Optional multi-dimensional matrix generator with conditional exclusion/inclusion rules.",
+          "properties": {
+            "dimensions": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            },
+            "exclude_when": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": {
+                  "oneOf": [
+                    { "type": "string" },
+                    { "type": "array", "items": { "type": "string" } }
+                  ]
+                }
+              }
+            },
+            "base_requirements": { "type": "object" },
+            "conditional_requirements": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["when", "requirements"],
+                "properties": {
+                  "when": { "type": "object" },
+                  "requirements": { "type": "object" }
+                }
+              }
+            }
+          }
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "type"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "type": {
+                "type": "string",
+                "enum": ["video", "image", "audio", "subtitle", "document", "html5"]
+              },
+              "concept": { "type": "string" },
+              "platform": { "type": "string" },
+              "placement": { "type": "string" },
+              "market": { "type": "string" },
+              "language": { "type": "string" },
+              "subtitle_version": { "type": "string" },
+              "audio_version": { "type": "string" },
+              "brand_version": { "type": "string" },
+              "required": { "type": "boolean", "default": true },
+              "count": { "type": "integer", "minimum": 1, "default": 1 },
+              "rule_pack": { "type": "string" },
+              "requirement_sources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "requirement_id": { "type": "string" },
+                    "source_file": { "type": "string" },
+                    "page": { "type": "integer" },
+                    "paragraph": { "type": "integer" },
+                    "excerpt": { "type": "string" },
+                    "confidence": { "type": "number" },
+                    "status": {
+                      "type": "string",
+                      "enum": ["Draft", "Confirmed", "Needs Clarification"]
+                    }
+                  }
+                }
+              },
+              "requirements": {
+                "type": "object",
+                "properties": {
+                  "container": {
+                    "type": "object",
+                    "properties": {
+                      "allowed": { "type": "array", "items": { "type": "string" } }
+                    }
+                  },
+                  "format": {
+                    "type": "object",
+                    "properties": {
+                      "allowed": { "type": "array", "items": { "type": "string" } }
+                    }
+                  },
+                  "codec": {
+                    "type": "object",
+                    "properties": {
+                      "allowed": { "type": "array", "items": { "type": "string" } }
+                    }
+                  },
+                  "resolution": {
+                    "type": "object",
+                    "properties": {
+                      "width": { "type": "integer" },
+                      "height": { "type": "integer" },
+                      "min_width": { "type": "integer" },
+                      "min_height": { "type": "integer" }
+                    }
+                  },
+                  "aspect_ratio": {
+                    "type": "object",
+                    "properties": {
+                      "value": { "type": "string" },
+                      "tolerance": { "type": "number", "default": 0.03 }
+                    }
+                  },
+                  "duration": {
+                    "type": "object",
+                    "properties": {
+                      "min_seconds": { "type": "number" },
+                      "max_seconds": { "type": "number" }
+                    }
+                  },
+                  "fps": {
+                    "type": "object",
+                    "properties": {
+                      "min": { "type": "number" },
+                      "max": { "type": "number" },
+                      "cfr_required": { "type": "boolean" }
+                    }
+                  },
+                  "file_size": {
+                    "type": "object",
+                    "properties": {
+                      "max_mb": { "type": "number" }
+                    }
+                  },
+                  "color_mode": {
+                    "type": "object",
+                    "properties": {
+                      "allowed": { "type": "array", "items": { "type": "string" } }
+                    }
+                  },
+                  "audio": {
+                    "type": "object",
+                    "properties": {
+                      "required": { "type": "boolean" },
+                      "min_lufs": { "type": "number" },
+                      "max_lufs": { "type": "number" },
+                      "max_true_peak_db": { "type": "number" },
+                      "min_sample_rate": { "type": "integer" },
+                      "max_silence_seconds": { "type": "number" }
+                    }
+                  },
+                  "video_qc": {
+                    "type": "object",
+                    "properties": {
+                      "no_black_frames": { "type": "boolean" },
+                      "no_freeze_frames": { "type": "boolean" },
+                      "no_rotation_tag": { "type": "boolean" }
+                    }
+                  },
+                  "subtitles": {
+                    "type": "object",
+                    "properties": {
+                      "required": { "type": "boolean" },
+                      "language": { "type": "string" },
+                      "max_line_chars": { "type": "integer" },
+                      "sync_tolerance_seconds": { "type": "number" }
+                    }
+                  },
+                  "content": {
+                    "type": "object",
+                    "properties": {
+                      "required_text": { "type": "array", "items": { "type": "string" } },
+                      "banned_words": { "type": "array", "items": { "type": "string" } },
+                      "require_qr_code": { "type": "boolean" },
+                      "require_logo_review": { "type": "boolean" },
+                      "safe_zone": {
+                        "type": "object",
+                        "properties": {
+                          "top_pct": { "type": "number" },
+                          "bottom_pct": { "type": "number" },
+                          "left_pct": { "type": "number" },
+                          "right_pct": { "type": "number" }
+                        }
+                      }
+                    }
+                  },
+                  "naming": {
+                    "type": "object",
+                    "properties": {
+                      "pattern": { "type": "string" },
+                      "template": { "type": "string" }
+                    }
+                  },
+                  "document": {
+                    "type": "object",
+                    "properties": {
+                      "min_pages": { "type": "integer" },
+                      "max_pages": { "type": "integer" }
+                    }
+                  },
+                  "html5": {
+                    "type": "object",
+                    "properties": {
+                      "require_click_tag": { "type": "boolean" },
+                      "max_zip_kb": { "type": "number" },
+                      "disallow_external_scripts": { "type": "boolean" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "properties": {
+        "human_review_required": { "type": "boolean", "default": true },
+        "ai_results_require_confirmation": { "type": "boolean", "default": true },
+        "require_zero_fail": { "type": "boolean", "default": true }
+      }
+    }
+  }
+}
