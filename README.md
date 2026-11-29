@@ -17,6 +17,8 @@ https://github.com/user-attachments/assets/cddbbf50-c225-4c52-95d4-1c60595a1495
 
 ## Why BriefGate?
 
+[![briefgate MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/waterdolphinkiller/briefgate/badges/card.svg)](https://glama.ai/mcp/servers/waterdolphinkiller/briefgate)
+
 Traditional media QC tools check whether a single file meets a technical spec, and project trackers track tasks — yet neither proves that a campaign delivery folder actually satisfies the active client brief.
 
 BriefGate bridges that gap with three core systems:
