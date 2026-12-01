@@ -7,6 +7,13 @@ last_checked_date: "2026-11-28"
 official_source_url: "https://briefgate.dev/docs/rule-packs/custom-client"
 market_scope: ["MY", "SG"]
 requirements:
+  color:
+    # Phone HDR (HLG / Dolby Vision) footage looks blown out once ad platforms re-encode it.
+    dynamic_range: ["sdr"]
+    severity: "warning"
+  subtitles:
+    max_cps: 17
+    max_lines: 2
   content:
     required_text: ["SAVE20", "RM99"]
     banned_words: ["FREE FOREVER", "100% GUARANTEED"]

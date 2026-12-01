@@ -1,4 +1,10 @@
-"""Layer 2/3/4 Validator: SRT & VTT Subtitle QA (Syntax, Timing, Overlaps, Line Length, Video Sync)."""
+"""Layer 2/3/4 Validator: SRT & VTT Subtitle QA (Syntax, Timing, Overlaps, Line Length, Reading Speed, Video Sync).
+
+Defaults follow common streaming caption style guides: at most 2 lines, 42 characters per line,
+20 characters per second, and each cue on screen for 5/6 s to 7 s. Every limit can be changed in the
+slot's `subtitles:` requirement block (max_lines, max_line_chars, max_cps, min_duration_seconds,
+max_duration_seconds, min_gap_seconds).
+"""
 
 from __future__ import annotations
 
@@ -8,6 +14,14 @@ from typing import Dict, List, Optional, Tuple
 
 from ..models import AssetMetadata, DeliverableSlot, ValidationResult, ValidationStatus
 from ..plugin_sdk import BaseValidator
+
+TAG_RE = re.compile(r"<[^>]+>|\{\\[^}]*\}")
+
+
+def visible_text(line: str) -> str:
+    """Caption text as the viewer sees it (no <i>/<c.x> tags or {\\an8} overrides)."""
+    return TAG_RE.sub("", line).strip()
+
 
 TIME_RE = re.compile(
     r"(?:(\d{2}):)?(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(?:(\d{2}):)?(\d{2}):(\d{2})[,.](\d{3})"
@@ -42,6 +56,8 @@ def parse_subtitle_cues(text: str) -> List[Dict]:
         cues.append(
             {
                 "index": idx,
+                "id": lines[time_line_idx - 1] if time_line_idx > 0 else None,
+                "timing_line": lines[time_line_idx],
                 "start": start,
                 "end": end,
                 "lines": body_lines,
@@ -109,7 +125,7 @@ class SubtitleValidator(BaseValidator):
             {"cue": c["index"], "len": len(ln), "line": ln}
             for c in valid_cues
             for ln in c["lines"]
-            if len(re.sub(r"<[^>]+>", "", ln)) > max_chars
+            if len(visible_text(ln)) > max_chars
         ]
         results.append(
             ValidationResult(
@@ -146,6 +162,129 @@ class SubtitleValidator(BaseValidator):
                     expected="no duplicate consecutive cues",
                     actual=dupes,
                     message=f"Duplicate consecutive subtitle cues detected at indices {dupes}.",
+                    requirement_source=src,
+                )
+            )
+
+        # 5. Format: WebVTT header, SRT counters and comma decimal separators
+        ext = Path(asset.file_path).suffix.lower()
+        fmt_problems: List[str] = []
+        fmt_fail = False
+        if ext == ".vtt" and not raw.lstrip("\ufeff").startswith("WEBVTT"):
+            fmt_problems.append("missing the WEBVTT header on the first line (browsers will not load the file)")
+            fmt_fail = True
+        if ext == ".srt":
+            ids = [c.get("id") or "" for c in cues]
+            if not all(i.isdigit() for i in ids) or [int(i) for i in ids] != list(range(1, len(ids) + 1)):
+                fmt_problems.append("cue counters are missing or not numbered 1, 2, 3, ...")
+            dotted = [c["index"] for c in cues if re.search(r"\d{2}\.\d{3}\s*-->", c.get("timing_line", ""))]
+            if dotted:
+                fmt_problems.append(f"{len(dotted)} timestamp(s) use '.' instead of ',' before the milliseconds")
+        results.append(
+            ValidationResult(
+                rule_id="L2.subtitle.format",
+                layer=2,
+                layer_name="Technical Compliance",
+                status=ValidationStatus.PASS if not fmt_problems else (ValidationStatus.FAIL if fmt_fail else ValidationStatus.WARNING),
+                asset_path=asset.file_path,
+                asset_sha256=asset.sha256,
+                slot_id=slot_id,
+                expected="well-formed WebVTT" if ext == ".vtt" else "well-formed SubRip",
+                actual=fmt_problems or "ok",
+                message="Subtitle file format is well formed." if not fmt_problems else "Subtitle format: " + "; ".join(fmt_problems) + ".",
+                requirement_source=src,
+            )
+        )
+
+        # 6. Lines per cue
+        max_lines = int(sub_req.get("max_lines", 2))
+        tall = [{"cue": c["index"], "lines": len(c["lines"])} for c in valid_cues if len(c["lines"]) > max_lines]
+        results.append(
+            ValidationResult(
+                rule_id="L2.subtitle.max_lines",
+                layer=2,
+                layer_name="Technical Compliance",
+                status=ValidationStatus.PASS if not tall else ValidationStatus.WARNING,
+                asset_path=asset.file_path,
+                asset_sha256=asset.sha256,
+                slot_id=slot_id,
+                expected=f"<= {max_lines} lines per cue",
+                actual=f"{len(tall)} cue(s) over the limit",
+                message="All cues fit the line limit." if not tall else f"{len(tall)} cue(s) have more than {max_lines} lines.",
+                evidence={"cues": tall[:10]},
+                requirement_source=src,
+            )
+        )
+
+        # 7. Reading speed (characters per second; spaces and punctuation count, line breaks do not)
+        max_cps = float(sub_req.get("max_cps", 20))
+        fast = []
+        for c in valid_cues:
+            dur = c["end"] - c["start"]
+            chars = sum(len(visible_text(ln)) for ln in c["lines"])
+            if dur > 0 and chars and chars / dur > max_cps + 1e-9:
+                fast.append({"cue": c["index"], "cps": round(chars / dur, 1), "chars": chars, "seconds": round(dur, 3)})
+        results.append(
+            ValidationResult(
+                rule_id="L2.subtitle.reading_speed",
+                layer=2,
+                layer_name="Technical Compliance",
+                status=ValidationStatus.PASS if not fast else ValidationStatus.WARNING,
+                asset_path=asset.file_path,
+                asset_sha256=asset.sha256,
+                slot_id=slot_id,
+                expected=f"<= {max_cps:g} characters/second",
+                actual=f"{len(fast)} cue(s) too fast" + (f", fastest {max(f['cps'] for f in fast)} cps" if fast else ""),
+                message="Reading speed within limit." if not fast else f"{len(fast)} cue(s) are faster than {max_cps:g} characters per second; viewers cannot finish reading them.",
+                evidence={"fast_cues": sorted(fast, key=lambda f: -f["cps"])[:10]},
+                requirement_source=src,
+                remediation_hint=None if not fast else "Shorten the text or extend the cue into the gap before the next one.",
+            )
+        )
+
+        # 8. Cue duration
+        min_dur = float(sub_req.get("min_duration_seconds", 5 / 6))
+        max_dur = float(sub_req.get("max_duration_seconds", 7.0))
+        short = [{"cue": c["index"], "seconds": round(c["end"] - c["start"], 3)} for c in valid_cues if 0 < c["end"] - c["start"] < min_dur - 1e-6]
+        long_ = [{"cue": c["index"], "seconds": round(c["end"] - c["start"], 3)} for c in valid_cues if c["end"] - c["start"] > max_dur + 1e-6]
+        results.append(
+            ValidationResult(
+                rule_id="L2.subtitle.cue_duration",
+                layer=2,
+                layer_name="Technical Compliance",
+                status=ValidationStatus.PASS if not (short or long_) else ValidationStatus.WARNING,
+                asset_path=asset.file_path,
+                asset_sha256=asset.sha256,
+                slot_id=slot_id,
+                expected=f"{min_dur:.3g}s to {max_dur:g}s on screen",
+                actual={"too_short": len(short), "too_long": len(long_)},
+                message="All cue durations within limits." if not (short or long_) else f"{len(short)} cue(s) shorter than {min_dur:.3g}s, {len(long_)} longer than {max_dur:g}s.",
+                evidence={"too_short": short[:10], "too_long": long_[:10]},
+                requirement_source=src,
+            )
+        )
+
+        # 9. Minimum gap between cues (opt-in, e.g. 2 frames = 0.083 s at 24 fps)
+        if sub_req.get("min_gap_seconds") is not None:
+            min_gap = float(sub_req["min_gap_seconds"])
+            tight = []
+            for a, b in zip(valid_cues, valid_cues[1:]):
+                gap = b["start"] - a["end"]
+                if -0.01 <= gap < min_gap - 1e-6:
+                    tight.append({"after_cue": a["index"], "gap_seconds": round(max(gap, 0.0), 3)})
+            results.append(
+                ValidationResult(
+                    rule_id="L2.subtitle.min_gap",
+                    layer=2,
+                    layer_name="Technical Compliance",
+                    status=ValidationStatus.PASS if not tight else ValidationStatus.WARNING,
+                    asset_path=asset.file_path,
+                    asset_sha256=asset.sha256,
+                    slot_id=slot_id,
+                    expected=f">= {min_gap:g}s between cues",
+                    actual=f"{len(tight)} gap(s) too short",
+                    message="Gaps between cues are long enough." if not tight else f"{len(tight)} gap(s) between cues are shorter than {min_gap:g}s; the change is hard to notice.",
+                    evidence={"gaps": tight[:10]},
                     requirement_source=src,
                 )
             )
