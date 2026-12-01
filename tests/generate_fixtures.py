@@ -85,7 +85,12 @@ def generate_all_fixtures(root_dir: str | Path) -> Dict[str, Path]:
             str(rot_tmp),
         ]
     )
-    _run_ffmpeg(["-i", str(rot_tmp), "-c", "copy", "-metadata:s:v:0", "rotate=90", str(rot_mp4)])
+    # FFmpeg 6+ ignores the old `rotate` metadata tag and writes rotation as a display matrix
+    # instead. 270 degrees counterclockwise is the classic phone-portrait "rotate=90" (clockwise).
+    try:
+        _run_ffmpeg(["-display_rotation:v:0", "270", "-i", str(rot_tmp), "-c", "copy", str(rot_mp4)])
+    except RuntimeError:  # FFmpeg < 6 has no -display_rotation
+        _run_ffmpeg(["-i", str(rot_tmp), "-c", "copy", "-metadata:s:v:0", "rotate=90", str(rot_mp4)])
     rot_tmp.unlink(missing_ok=True)
     paths["rot_mp4"] = rot_mp4
 
