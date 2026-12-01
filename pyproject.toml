@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "briefgate"
-version = "6.1.1"
+version = "6.2.0"
 description = "The Creative Delivery Contract & Verification Platform — turn client briefs into verifiable delivery contracts."
 readme = "README.md"
 license = {text = "MIT"}

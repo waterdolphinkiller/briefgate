@@ -19,6 +19,14 @@ requirements:
     max_lufs: -22.0
     max_true_peak_db: -2.0
     min_sample_rate: 48000
+  color:
+    # HD broadcast masters (ATSC A/53): SDR, BT.709 colorimetry, limited (studio) range.
+    dynamic_range: ["sdr"]
+    primaries: ["bt709"]
+    transfer: ["bt709"]
+    matrix: ["bt709"]
+    range: "limited"
+    require_tags: true
   video_qc:
     no_black_frames: true
     no_freeze_frames: true

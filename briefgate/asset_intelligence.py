@@ -18,6 +18,7 @@ from typing import Any, Callable, Dict, List, Optional
 from PIL import ExifTags, Image
 
 from .cache import FingerprintCache
+from .color_qc import PQ, describe_color
 from .media_probe import compute_dhash_fast, extract_keyframes_single_pass
 from .models import AssetCategory, AssetMetadata, DeliverableSlot, SlotMatch
 
@@ -133,6 +134,19 @@ def _rotation_from_stream(v_stream: Dict[str, Any]) -> int:
     return rot
 
 
+def _first_frame_side_data(path: Path) -> List[Dict[str, Any]]:
+    try:
+        proc = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "v:0", "-read_intervals", "%+#1",
+             "-show_frames", "-show_entries", "frame=side_data_list", "-of", "json", str(path)],
+            capture_output=True, text=True, timeout=15,
+        )
+        frames = json.loads(proc.stdout or "{}").get("frames") or []
+    except (subprocess.SubprocessError, OSError, ValueError):
+        return []
+    return list((frames[0] if frames else {}).get("side_data_list") or [])
+
+
 def _inspect_video_ffprobe(path: Path, extract_keyframes: bool = True, enable_ocr: bool = False) -> Dict[str, Any]:
     cmd = [
         "ffprobe",
@@ -191,6 +205,12 @@ def _inspect_video_ffprobe(path: Path, extract_keyframes: bool = True, enable_oc
         result["rotation"] = rot
         result["aspect_ratio"] = simplify_aspect_ratio(w, h)
         result["codec"] = v_stream.get("codec_name")
+        frame_side = None
+        side_types = [str(e.get("side_data_type") or "").lower() for e in v_stream.get("side_data_list") or [] if isinstance(e, dict)]
+        if v_stream.get("color_transfer") == PQ and not any("mastering display" in t for t in side_types):
+            # HEVC carries HDR10 static metadata in SEI, which ffprobe only shows on frames.
+            frame_side = _first_frame_side_data(path)
+        result["color"] = describe_color(v_stream, frame_side)
 
         avg_fps = _parse_fraction(v_stream.get("avg_frame_rate"))
         r_fps = _parse_fraction(v_stream.get("r_frame_rate"))
@@ -387,6 +407,8 @@ def inspect_asset(
             meta.is_vfr = info.get("is_vfr")
             meta.codec = info.get("codec")
             meta.rotation = int(info.get("rotation") or 0)
+            for key, value in (info.get("color") or {}).items():
+                setattr(meta, key, value)
             meta.audio_streams = info.get("audio_streams", [])
             meta.subtitle_streams = info.get("subtitle_streams", [])
             meta.keyframe_hashes = info.get("keyframe_hashes", [])

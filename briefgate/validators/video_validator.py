@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
+from ..color_qc import check_color
 from ..media_probe import run_single_pass_video_analysis
 from ..models import AssetMetadata, DeliverableSlot, ValidationResult, ValidationStatus
 from ..plugin_sdk import BaseValidator
@@ -225,6 +226,31 @@ class VideoValidator(BaseValidator):
                     actual=f"{asset.rotation} deg",
                     message="No rotation metadata flag." if rot_ok else f"Non-zero rotation tag ({asset.rotation}°) may cause display mismatch.",
                     requirement_source=src,
+                )
+            )
+
+        # Colour space / HDR (requirement block `color:` plus always-on sanity checks)
+        try:
+            color_findings = check_color(asset, reqs.get("color"))
+        except ValueError as exc:
+            color_findings = [{"rule_id": "L2.video.color.config", "status": "BLOCKED_UNKNOWN", "expected": reqs.get("color"),
+                               "actual": None, "message": f"Invalid color requirement: {exc}", "hint": None}]
+        for f in color_findings:
+            results.append(
+                ValidationResult(
+                    rule_id=f["rule_id"],
+                    layer=2,
+                    layer_name="Technical Compliance",
+                    status=ValidationStatus(f["status"]),
+                    asset_path=asset.file_path,
+                    asset_sha256=asset.sha256,
+                    slot_id=slot.id,
+                    expected=f["expected"],
+                    actual=f["actual"],
+                    message=f["message"],
+                    requirement_source=src,
+                    remediation_hint=f["hint"],
+                    requires_human_confirmation=f["status"] == "REVIEW_REQUIRED",
                 )
             )
 

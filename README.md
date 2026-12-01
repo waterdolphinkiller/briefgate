@@ -69,12 +69,45 @@ briefgate serve --port 8420
 | Layer | Scope | Examples |
 |---|---|---|
 | **Layer 1: File Integrity** | All files | Corruption/decode test, 0-byte, MIME vs extension mismatch, duplicate SHA-256, executable safety |
-| **Layer 2: Technical Compliance** | Video, Image, Audio, Subtitle, PDF/DOCX/XLSX, HTML5 | Resolution, aspect ratio, codec/container, duration, FPS, VFR vs CFR, rotation tag, black frames, freeze frames, EBU R128 LUFS/True Peak/silence, CMYK vs RGB, SRT/VTT timeline, HTML5 `clickTag` & KB budget |
+| **Layer 2: Technical Compliance** | Video, Image, Audio, Subtitle, PDF/DOCX/XLSX, HTML5 | Resolution, aspect ratio, codec/container, duration, FPS, VFR vs CFR, rotation tag, HDR vs SDR, colour primaries/transfer/matrix/range/bit depth, black frames, freeze frames, EBU R128 LUFS/True Peak/silence, CMYK vs RGB, SRT/VTT timeline, caption reading speed/lines/durations, HTML5 `clickTag` & KB budget |
 | **Layer 3: Content Compliance** | Images, Video Keyframes, Subtitles | Local Tesseract OCR, required/banned copy, QR code decode, human-gated brand logo review |
 | **Layer 4: Cross-Asset Consistency** | Campaign-wide | Price, promo code, campaign dates, landing URLs, disclaimers, subtitle-to-video duration sync |
 | **Layer 5: Delivery Contract** | Manifest & Slots | Conditional delivery matrix expansion, missing slots, unassigned files, naming convention templates, confidence-gated slot matching |
 
 Every check emits one of **6 explicit states** — `PASS`, `FAIL`, `WARNING`, `REVIEW_REQUIRED`, `NOT_APPLICABLE`, or `BLOCKED_UNKNOWN` — and AI/OCR checks never silently auto-PASS without human confirmation.
+
+### Colour Space & HDR Checks
+
+Phone footage is often HDR (HLG or Dolby Vision) and many ad and broadcast specs want SDR BT.709. BriefGate reads the colour tags with ffprobe (plus the first frame's side data for HEVC HDR10) and reports the dynamic range (`sdr`, `hdr10`, `hdr10plus`, `hlg`, `dolby_vision`), primaries, transfer, matrix, range, bit depth and HDR10 static metadata (mastering display, MaxCLL/MaxFALL). Add a `color:` block to a slot or rule pack:
+
+```yaml
+requirements:
+  color:
+    dynamic_range: ["sdr"]        # or ["hdr"] for any HDR, or ["sdr", "hdr10", "hlg"]
+    primaries: ["bt709"]
+    transfer: ["bt709"]
+    matrix: ["bt709"]
+    range: "limited"              # limited (tv) or full (pc)
+    bit_depth: {min: 8, max: 10}
+    require_tags: true            # untagged colour fails instead of being guessed
+    severity: "warning"           # optional: report mismatches as WARNING instead of FAIL
+```
+
+An HDR file sent to an SDR spec fails with a ready-to-run tone-mapping command. Some problems are reported on every video, with or without a `color:` block: 8-bit HDR (fails, it bands), an HDR transfer on non-BT.2020 primaries, and HD video tagged with the SD BT.601 matrix (warnings).
+
+### Caption Style Checks
+
+SRT and WebVTT files are checked for a valid timeline (no malformed, inverted or overlapping cues), the WebVTT header and SRT numbering, and the usual streaming style limits. Every limit can be changed in the slot's `subtitles:` block:
+
+| Check | Default | Key |
+|---|---|---|
+| Characters per line | 42 | `max_line_chars` |
+| Lines per cue | 2 | `max_lines` |
+| Reading speed (characters per second, spaces included) | 20 | `max_cps` |
+| Cue duration | 5/6 s to 7 s | `min_duration_seconds`, `max_duration_seconds` |
+| Gap between cues | off | `min_gap_seconds` (e.g. 0.083 = 2 frames at 24 fps) |
+
+For CJK captions, set `max_cps` and `max_line_chars` from your client's style guide; the defaults are for Latin scripts.
 
 ---
 
@@ -90,7 +123,7 @@ Raw unreleased video and creative assets are large and confidential. BriefGate p
 - `tiktok/in-feed`
 - `youtube/video-ads`
 - `google-ads/pmax`
-- `broadcast/atsc-a85-us` (US NTSC 23.976–59.94 fps, -24 LKFS, -2.0 dBTP)
+- `broadcast/atsc-a85-us` (US NTSC 23.976–59.94 fps, -24 LKFS, -2.0 dBTP, SDR BT.709 limited range)
 - `broadcast/ebu-r128`
 - `custom-client/summer-promo`
 

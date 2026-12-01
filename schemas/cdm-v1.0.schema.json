@@ -216,7 +216,32 @@
                       "required": { "type": "boolean" },
                       "language": { "type": "string" },
                       "max_line_chars": { "type": "integer" },
+                      "max_lines": { "type": "integer", "default": 2 },
+                      "max_cps": { "type": "number", "default": 20 },
+                      "min_duration_seconds": { "type": "number", "default": 0.833 },
+                      "max_duration_seconds": { "type": "number", "default": 7 },
+                      "min_gap_seconds": { "type": "number" },
                       "sync_tolerance_seconds": { "type": "number" }
+                    }
+                  },
+                  "color": {
+                    "type": "object",
+                    "properties": {
+                      "dynamic_range": {
+                        "type": "array",
+                        "items": { "type": "string", "enum": ["sdr", "hdr", "hdr10", "hdr10plus", "hlg", "dolby_vision"] }
+                      },
+                      "primaries": { "type": ["string", "array"], "items": { "type": "string" } },
+                      "transfer": { "type": ["string", "array"], "items": { "type": "string" } },
+                      "matrix": { "type": ["string", "array"], "items": { "type": "string" } },
+                      "range": { "type": "string", "enum": ["limited", "full", "tv", "pc"] },
+                      "bit_depth": {
+                        "type": ["integer", "object"],
+                        "properties": { "min": { "type": "integer" }, "max": { "type": "integer" } }
+                      },
+                      "require_tags": { "type": "boolean" },
+                      "hdr_metadata_required": { "type": "boolean" },
+                      "severity": { "type": "string", "enum": ["fail", "warning"] }
                     }
                   },
                   "content": {

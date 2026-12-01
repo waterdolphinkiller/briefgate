@@ -117,6 +117,15 @@ class AssetMetadata:
     bitrate_kbps: Optional[float] = None
     rotation: int = 0
     color_mode: Optional[str] = None
+    # Video colour facts (see briefgate.color_qc.describe_color)
+    color_primaries: Optional[str] = None
+    color_transfer: Optional[str] = None
+    color_matrix: Optional[str] = None
+    color_range: Optional[str] = None
+    pix_fmt: Optional[str] = None
+    bit_depth: Optional[int] = None
+    dynamic_range: Optional[str] = None  # sdr | hdr10 | hdr10plus | hlg | dolby_vision
+    hdr_metadata: Dict[str, Any] = field(default_factory=dict)
     has_alpha: Optional[bool] = None
     dpi: Optional[List[float]] = None
     audio_streams: List[Dict[str, Any]] = field(default_factory=list)
