@@ -111,6 +111,28 @@ def _run_ocr_image(img: Image.Image) -> str:
         return ""
 
 
+def _rotation_from_stream(v_stream: Dict[str, Any]) -> int:
+    """Clockwise display rotation in degrees (0, 90, 180 or 270) of an ffprobe video stream.
+
+    The legacy `rotate` tag is clockwise. The display-matrix side data, which modern
+    encoders and FFmpeg write instead, is reported counterclockwise, so it is negated.
+    """
+    rot = 0
+    tags = v_stream.get("tags") or {}
+    if "rotate" in tags:
+        try:
+            rot = int(round(float(tags["rotate"]))) % 360
+        except (TypeError, ValueError):
+            rot = 0
+    for sd in v_stream.get("side_data_list") or []:
+        if "rotation" in sd:
+            try:
+                rot = int(round(-float(sd["rotation"]))) % 360
+            except (TypeError, ValueError):
+                pass
+    return rot
+
+
 def _inspect_video_ffprobe(path: Path, extract_keyframes: bool = True, enable_ocr: bool = False) -> Dict[str, Any]:
     cmd = [
         "ffprobe",
@@ -163,19 +185,7 @@ def _inspect_video_ffprobe(path: Path, extract_keyframes: bool = True, enable_oc
     if v_stream:
         w = int(v_stream.get("width") or 0)
         h = int(v_stream.get("height") or 0)
-        rot = 0
-        tags = v_stream.get("tags") or {}
-        if "rotate" in tags:
-            try:
-                rot = int(float(tags["rotate"])) % 360
-            except ValueError:
-                rot = 0
-        for sd in v_stream.get("side_data_list") or []:
-            if "rotation" in sd:
-                try:
-                    rot = abs(int(float(sd["rotation"]))) % 360
-                except ValueError:
-                    pass
+        rot = _rotation_from_stream(v_stream)
         result["width"] = w
         result["height"] = h
         result["rotation"] = rot
