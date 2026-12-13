@@ -192,6 +192,15 @@ class TestCaptionStyle(unittest.TestCase):
             self.assertEqual((cue["start"], cue["end"]), (59, 61))
             self.assertEqual(self.run_validator(name, body)["L2.subtitle.timeline_integrity"].status.value, "PASS")
 
+    def test_extreme_subtitle_hours(self) -> None:
+        for digits in (400, 5000):
+            with self.subTest(digits=digits):
+                timing = "00:00:00.000 --> " + "9" * digits + ":00:00.000"
+                cue = parse_subtitle_cues(f"WEBVTT\n\n{timing}\nHello\n")[0]
+                self.assertEqual(cue.get("invalid_timestamp"), timing)
+        valid = parse_subtitle_cues("WEBVTT\n\n100:00:00.000 --> 100:00:02.000\nHello\n")
+        self.assertEqual(valid[0]["start"], 360000)
+
     def test_srt_style_checks(self) -> None:
         r = self.run_validator("spot_en.srt", SRT)
         self.assertEqual(r["L2.subtitle.timeline_integrity"].status.value, "PASS", "back-to-back cues are not overlaps")

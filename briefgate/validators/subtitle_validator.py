@@ -23,7 +23,8 @@ def visible_text(line: str) -> str:
     return TAG_RE.sub("", line).strip()
 
 
-TIMESTAMP = r"(?:([0-9]{2,}):)?([0-5][0-9]):([0-5][0-9])[,.]([0-9]{3})"
+# Nine hour digits keep millisecond resolution when converted to float seconds.
+TIMESTAMP = r"(?:([0-9]{2,9}):)?([0-5][0-9]):([0-5][0-9])[,.]([0-9]{3})"
 TIME_RE = re.compile(
     rf"{TIMESTAMP}\s*-->\s*{TIMESTAMP}"
     r"(?:[ \t]+(?:vertical|line|position|size|align|region):\S+)*"
