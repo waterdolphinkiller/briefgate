@@ -12,6 +12,7 @@ from briefgate.color_qc import bit_depth_from_stream, check_color, describe_colo
 from briefgate.manifest import load_rule_pack, validate_manifest_dict
 from briefgate.models import DeliverableSlot
 from briefgate.validators import SubtitleValidator, VideoValidator
+from briefgate.validators.subtitle_validator import parse_subtitle_cues
 
 
 def by_rule(results):
@@ -164,6 +165,32 @@ class TestCaptionStyle(unittest.TestCase):
         asset = inspect_asset(path)
         slot = DeliverableSlot(id="cc", type="subtitle", requirements={"subtitles": sub_req or {}})
         return by_rule(SubtitleValidator().validate(asset, slot))
+
+    def test_subtitle_seconds_out_of_range(self) -> None:
+        for timing in (
+            "00:00:75,000 --> 00:00:77,000",
+            "00:00:60,000 --> 00:01:01,000",
+            "00:00:59,000 --> 00:00:60,000",
+            "00:60:00,000 --> 01:00:01,000",
+            "00:59:59,000 --> 00:60:01,000",
+            "x00:00:01,000 --> 00:00:02,000",
+            "00:00:01,000 --> 00:00:02,0000",
+            "00:00:01,000 --> 00:00:02,000 garbage",
+        ):
+            with self.subTest(timing=timing):
+                body = f"1\n{timing}\nHello\n"
+                self.assertEqual(parse_subtitle_cues(body)[0].get("invalid_timestamp"), timing)
+                rule = self.run_validator("invalid.srt", body)["L2.subtitle.timeline_integrity"]
+                self.assertEqual(rule.status.value, "FAIL")
+                self.assertEqual(rule.actual["malformed"], 1)
+
+        for name, body in (
+            ("valid.srt", "1\n00:00:59,000 --> 00:01:01,000\nHello\n"),
+            ("valid.vtt", "WEBVTT\n\n00:59.000 --> 01:01.000 line:0 position:20% align:start\nHello\n"),
+        ):
+            cue = parse_subtitle_cues(body)[0]
+            self.assertEqual((cue["start"], cue["end"]), (59, 61))
+            self.assertEqual(self.run_validator(name, body)["L2.subtitle.timeline_integrity"].status.value, "PASS")
 
     def test_srt_style_checks(self) -> None:
         r = self.run_validator("spot_en.srt", SRT)

@@ -23,8 +23,10 @@ def visible_text(line: str) -> str:
     return TAG_RE.sub("", line).strip()
 
 
+TIMESTAMP = r"(?:([0-9]{2,}):)?([0-5][0-9]):([0-5][0-9])[,.]([0-9]{3})"
 TIME_RE = re.compile(
-    r"(?:(\d{2}):)?(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(?:(\d{2}):)?(\d{2}):(\d{2})[,.](\d{3})"
+    rf"{TIMESTAMP}\s*-->\s*{TIMESTAMP}"
+    r"(?:[ \t]+(?:vertical|line|position|size|align|region):\S+)*"
 )
 
 
@@ -46,7 +48,7 @@ def parse_subtitle_cues(text: str) -> List[Dict]:
                 break
         if time_line_idx is None:
             continue
-        m = TIME_RE.search(lines[time_line_idx])
+        m = TIME_RE.fullmatch(lines[time_line_idx])
         if not m:
             cues.append({"index": idx, "invalid_timestamp": lines[time_line_idx], "text": ""})
             continue
